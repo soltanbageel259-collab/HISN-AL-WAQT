@@ -186,5 +186,17 @@
       "surah": 14,
       "ayah": 41
     }
+  },
+  {
+    "id": "hisn-opening-morning-evening-hamd",
+    "category": "morning",
+    "arabic": "الْحَمْدُ لِلَّهِ وَحْدَهُ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى مَنْ لَا نَبِيَّ بَعْدَهُ.",
+    "translationEn": "All praise is due to Allah alone, and peace and blessings be upon him after whom there is no prophet.",
+    "source": "حصن المسلم · مفتتح أذكار الصباح والمساء",
+    "authenticity": "ثابت وموثق",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة صباحاً ومساءً",
+    "chapterTitleAr": "أذكار الصباح والمساء"
   }
 ]

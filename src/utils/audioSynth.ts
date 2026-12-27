@@ -6,7 +6,6 @@ let activeClipAudio: HTMLAudioElement | null = null;
 
 const VALID_BUILTIN_SOUNDS = new Set<BuiltinNotificationSoundId>([
   'default_muezzin',
-  'default_iqamah',
   'makkah_takbeer',
   'madinah_takbeer',
   'silent',
@@ -14,9 +13,11 @@ const VALID_BUILTIN_SOUNDS = new Set<BuiltinNotificationSoundId>([
 
 export function normalizeNotificationSoundId(
   soundId: string | undefined,
-  fallback: BuiltinNotificationSoundId = 'default_muezzin'
+  fallback: PrayerNotificationSoundId = 'default_muezzin'
 ): PrayerNotificationSoundId {
-  if (!soundId) return fallback;
+  if (!soundId || soundId === 'default_iqamah' || soundId === 'iqamah:iqamah_haramain') {
+    return fallback;
+  }
   if (
     soundId.startsWith('user:') ||
     soundId.startsWith('muezzin:') ||
@@ -80,8 +81,6 @@ export function getPresetAudioUrl(
   switch (preset) {
     case 'default_muezzin':
       return muezzinAudioUrl || '/audio/adhan/abdul_basit.mp3';
-    case 'default_iqamah':
-      return '/audio/alerts/iqamah.mp3';
     case 'makkah_takbeer':
       return '/audio/takbeer/takbeer_makkah.mp3';
     case 'madinah_takbeer':

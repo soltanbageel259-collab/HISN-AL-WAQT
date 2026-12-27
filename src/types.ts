@@ -71,7 +71,6 @@ export type AdvanceAlertMinutes = 0 | 5 | 10 | 15 | 20 | 30;
 
 export type BuiltinNotificationSoundId =
   | 'default_muezzin'
-  | 'default_iqamah'
   | 'makkah_takbeer'
   | 'madinah_takbeer'
   | 'silent';
@@ -318,6 +317,8 @@ export interface AudioPlaybackState {
   playbackRate: 0.75 | 1 | 1.25 | 1.5;
   loop: boolean;
   isOfflineCached: boolean;
+  isLoading?: boolean;
+  error?: string;
   quranContext?: {
     reciterId: number;
     moshafId: number;

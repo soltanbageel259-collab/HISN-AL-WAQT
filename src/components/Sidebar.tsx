@@ -35,12 +35,13 @@ export const Sidebar: React.FC<SidebarProps> = ({activeTab, onSelectTab, labels}
     {id: 'admin', label: labels.navAdmin, icon: <ShieldCheck className="w-4 h-4 shrink-0" />},
   ];
 
+  const isArNav = labels.navDashboard === 'الرئيسية';
   const mobileTabs: {id: AppTab; label: string; icon: React.ReactNode}[] = [
-    {id: 'dashboard', label: labels.navDashboard, icon: <Home className="w-5 h-5" />},
-    {id: 'quran', label: labels.navQuran, icon: <BookOpen className="w-5 h-5" />},
-    {id: 'adhkar', label: labels.adhkarLibrary, icon: <HeartHandshake className="w-5 h-5" />},
-    {id: 'prayer', label: labels.prayerTimesTitle, icon: <Clock className="w-5 h-5" />},
-    {id: 'settings', label: labels.navSettings, icon: <Settings className="w-5 h-5" />},
+    {id: 'dashboard', label: isArNav ? 'الرئيسية' : 'Home', icon: <Home className="w-5 h-5" />},
+    {id: 'quran', label: isArNav ? 'القرآن' : 'Quran', icon: <BookOpen className="w-5 h-5" />},
+    {id: 'adhkar', label: isArNav ? 'الأذكار' : 'Adhkar', icon: <HeartHandshake className="w-5 h-5" />},
+    {id: 'prayer', label: isArNav ? 'المواقيت' : 'Prayer', icon: <Clock className="w-5 h-5" />},
+    {id: 'settings', label: isArNav ? 'الإعدادات' : 'Settings', icon: <Settings className="w-5 h-5" />},
   ];
 
   return (
@@ -110,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({activeTab, onSelectTab, labels}
       {/* Mobile Bottom Tab Bar (< 10% viewport height) */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D3B2E]/95 backdrop-blur-md border-t border-[#D4AF37]/30 grid grid-cols-5 adaptive-safe-bottom-nav"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D3B2E]/98 backdrop-blur-md border-t border-[#D4AF37]/35 grid grid-cols-5 adaptive-safe-bottom-nav"
       >
         {mobileTabs.map((item) => {
           const isActive = activeTab === item.id;
@@ -120,12 +121,18 @@ export const Sidebar: React.FC<SidebarProps> = ({activeTab, onSelectTab, labels}
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 transition-colors cursor-pointer ${
-                isActive ? 'text-[#E5C364]' : 'text-[#FBF8F1]/75 hover:text-white'
+              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-0.5 transition-colors cursor-pointer ${
+                isActive ? 'text-[#E5C364] font-bold' : 'text-[#FBF8F1]/80 hover:text-white'
               }`}
             >
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 inset-x-3 h-[2.5px] rounded-b-full bg-[#E5C364]"
+                />
+              )}
               {item.icon}
-              <span className="text-[10px] font-medium truncate max-w-full">{item.label}</span>
+              <span className="text-[11px] leading-tight whitespace-nowrap max-w-full">{item.label}</span>
             </button>
           );
         })}

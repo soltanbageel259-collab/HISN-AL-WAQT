@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -122,6 +123,12 @@ interface QuranViewProps {
   }) => void;
   onPlayCardAudio?: (url: string, title: string, fallbackText: string) => void;
   onExitQuran?: () => void;
+  isMobile?: boolean;
+  isMobileLandscape?: boolean;
+  isTablet?: boolean;
+  useSinglePageMushaf?: boolean;
+  canShowSpread?: boolean;
+  onRevealMobileAudio?: () => void;
 }
 
 function renderAyahWithEndMedallion(
@@ -183,7 +190,27 @@ function renderAyahWithEndMedallion(
 }
 
 const CUSTOM_RECITERS_KEY = 'hisn_al_waqt_custom_reciters_v1';
+const LAST_MUSHAF_POS_KEY = 'hisn_al_waqt_last_mushaf_v1';
 const FULL_SURAH_LIST = Array.from({length: 114}, (_, i) => String(i + 1)).join(',');
+
+function loadLastMushafPos(): {page?: number; surah?: number; ayah?: number} {
+  try {
+    const raw = localStorage.getItem(LAST_MUSHAF_POS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLastMushafPos(page: number, surah: number, ayah?: number) {
+  try {
+    localStorage.setItem(LAST_MUSHAF_POS_KEY, JSON.stringify({page, surah, ayah}));
+  } catch {
+    // ignore quota error
+  }
+}
 
 interface CachedQuranBundle {
   surahs: QuranSurah[];
@@ -238,7 +265,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
   onPlaySurahAudio,
   onPlayCardAudio,
   onExitQuran,
+  isMobile = false,
+  isMobileLandscape = false,
+  isTablet = false,
+  useSinglePageMushaf,
+  canShowSpread,
+  onRevealMobileAudio,
 }) => {
+  const singlePageMode = useSinglePageMushaf ?? isMobile;
+  const allowSpread = canShowSpread ?? !singlePageMode;
   const isAr = settings.language === 'ar';
 
   const [readingMode, setReadingMode] = useState<'audio' | 'silent'>('audio');
@@ -272,12 +307,55 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const [syncingReciters, setSyncingReciters] = useState(false);
   const [reciterSyncNotice, setReciterSyncNotice] = useState<string | null>(null);
 
+  const savedMushafRef = useRef(loadLastMushafPos());
   const [activeSurahNum, setActiveSurahNum] = useState<number>(
-    initialSurah || settings.khatmahBookmark?.surah || 1
+    initialSurah || savedMushafRef.current.surah || settings.khatmahBookmark?.surah || 1
   );
-  const [activePage, setActivePage] = useState<number>(1);
+  const [activePage, setActivePage] = useState<number>(
+    savedMushafRef.current.page && savedMushafRef.current.page >= 1 && savedMushafRef.current.page <= 604
+      ? savedMushafRef.current.page
+      : 1
+  );
   const [pageJumpInput, setPageJumpInput] = useState('');
-  const [selectedAyah, setSelectedAyah] = useState<number | undefined>(initialAyah);
+  const [selectedAyah, setSelectedAyah] = useState<number | undefined>(
+    initialAyah ?? savedMushafRef.current.ayah
+  );
+  const [mobileZoom, setMobileZoom] = useState<number>(1);
+  const [mobileFlip, setMobileFlip] = useState<{
+    targetPage: number;
+    direction: 'next' | 'prev';
+    progress: number;
+    phase: 'dragging' | 'completing' | 'canceling';
+  } | null>(null);
+  const touchStartRef = useRef<{x: number; y: number; time: number; width: number} | null>(null);
+  const touchLockedRef = useRef<'none' | 'horizontal' | 'vertical'>('none');
+  const didDragRef = useRef(false);
+  const isEdgeDragRef = useRef(false);
+  const flipTimerRef = useRef<number | null>(null);
+  const lastAppliedInitialKeyRef = useRef<string | null>(null);
+
+  const clearMobileFlipTimer = () => {
+    if (flipTimerRef.current !== null) {
+      window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current !== null) {
+        window.clearTimeout(flipTimerRef.current);
+        flipTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Persist current Mushaf reading position so rotating, leaving, or toggling player never resets page
+  useEffect(() => {
+    if (activePage >= 1 && activePage <= 604) {
+      saveLastMushafPos(activePage, activeSurahNum, selectedAyah);
+    }
+  }, [activePage, activeSurahNum, selectedAyah]);
 
   const [quranCatalog, setQuranCatalog] = useState<QuranCatalogData | null>(
     () => cachedQuranBundle?.quranCatalog || null
@@ -383,13 +461,15 @@ export const QuranView: React.FC<QuranViewProps> = ({
     let mounted = true;
 
     if (cachedQuranBundle) {
-      const targetSurahNum = initialSurah || settings.khatmahBookmark?.surah || 1;
-      const targetAyahNum = initialAyah || settings.khatmahBookmark?.ayah || 1;
-      const targetSurah = cachedQuranBundle.surahs.find((s) => s.number === targetSurahNum);
-      const targetAyah =
-        targetSurah?.ayahs.find((a) => a.n === targetAyahNum) || targetSurah?.ayahs[0];
-      if (targetAyah?.p) {
-        setActivePage(targetAyah.p);
+      if (initialSurah || initialAyah) {
+        const targetSurahNum = initialSurah || activeSurahNum || 1;
+        const targetAyahNum = initialAyah || 1;
+        const targetSurah = cachedQuranBundle.surahs.find((s) => s.number === targetSurahNum);
+        const targetAyah =
+          targetSurah?.ayahs.find((a) => a.n === targetAyahNum) || targetSurah?.ayahs[0];
+        if (targetAyah?.p) {
+          setActivePage(targetAyah.p);
+        }
       }
       void listCachedSurahKeys().then((cached) => {
         if (mounted) setCachedKeys(new Set(cached));
@@ -438,12 +518,24 @@ export const QuranView: React.FC<QuranViewProps> = ({
           setQpcPagesCache({...cachedQpcPagesMap});
         }
 
-        const targetSurahNum = initialSurah || settings.khatmahBookmark?.surah || 1;
-        const targetAyahNum = initialAyah || settings.khatmahBookmark?.ayah || 1;
-        const targetSurah = loadedSurahs.find((s) => s.number === targetSurahNum);
-        const targetAyah =
-          targetSurah?.ayahs.find((a) => a.n === targetAyahNum) || targetSurah?.ayahs[0];
-        const initialLeafPage = targetAyah?.p || 1;
+        const restored = loadLastMushafPos();
+        let initialLeafPage = 1;
+        if (initialSurah || initialAyah) {
+          const targetSurahNum = initialSurah || settings.khatmahBookmark?.surah || 1;
+          const targetAyahNum = initialAyah || settings.khatmahBookmark?.ayah || 1;
+          const targetSurah = loadedSurahs.find((s) => s.number === targetSurahNum);
+          const targetAyah =
+            targetSurah?.ayahs.find((a) => a.n === targetAyahNum) || targetSurah?.ayahs[0];
+          initialLeafPage = targetAyah?.p || 1;
+        } else if (restored.page && restored.page >= 1 && restored.page <= 604) {
+          initialLeafPage = restored.page;
+        } else if (settings.khatmahBookmark) {
+          const targetSurah = loadedSurahs.find((s) => s.number === settings.khatmahBookmark!.surah);
+          const targetAyah =
+            targetSurah?.ayahs.find((a) => a.n === settings.khatmahBookmark!.ayah) ||
+            targetSurah?.ayahs[0];
+          initialLeafPage = targetAyah?.p || 1;
+        }
 
         // Pre-warm opening/local QPC V2 fonts BEFORE showing the Mushaf so Frame 1 renders cleanly
         const preloadFonts = Array.from(new Set([initialLeafPage, 1, 2])).filter((p) => p <= 2);
@@ -487,9 +579,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync external initialSurah / initialAyah jumps
+  // Sync external initialSurah / initialAyah jumps ONCE per navigation intent
+  // so flipping across Surahs (e.g. Al-Fatihah -> Al-Baqarah -> Al-Imran) never snaps back
   useEffect(() => {
     if (!initialSurah || !surahs.length) return;
+    const key = `${initialSurah}:${initialAyah ?? ''}`;
+    if (lastAppliedInitialKeyRef.current === key) return;
+    lastAppliedInitialKeyRef.current = key;
     setActiveSurahNum(initialSurah);
     setSelectedAyah(initialAyah);
     const s = surahs.find((item) => item.number === initialSurah);
@@ -536,12 +632,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
     return surahs.find((s) => s.number === activeSurahNum) || surahs[0] || null;
   }, [surahs, activeSurahNum, viewMode, pageMeta.primarySurah, pageSegments]);
 
-  // Automatic Book Layout based strictly on Surah length:
-  // 1 Mushaf page (short Surah) -> single centered leaf ('mushaf')
-  // 2+ Mushaf pages (long Surah) -> two-page facing open spread ('mushaf_spread')
+  // Automatic Book Layout based strictly on Surah length (wide landscape desktop/TV ONLY).
+  // On phones, portrait tablets (768x1024, 1024x1366), and square screens (800x800),
+  // ALWAYS display ONE single Mushaf page at a time with physical 3D flipping!
   const autoBookMode = useMemo(() => getAutoMushafBookMode(activeSurah), [activeSurah]);
   const effectiveLayoutMode: 'mushaf' | 'mushaf_spread' | 'surah' =
-    viewMode === 'translation' ? 'surah' : autoBookMode;
+    viewMode === 'translation' ? 'surah' : allowSpread ? autoBookMode : 'mushaf';
 
   const visiblePages = useMemo(() => {
     if (effectiveLayoutMode === 'mushaf_spread') {
@@ -1608,6 +1704,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
   };
 
   const jumpToPage = (pageNum: number) => {
+    clearMobileFlipTimer();
+    setMobileFlip(null);
     const clamped = Math.max(1, Math.min(604, Math.trunc(pageNum)));
     setActivePage(clamped);
     const target = findMushafPageTarget(surahs, clamped);
@@ -1616,6 +1714,73 @@ export const QuranView: React.FC<QuranViewProps> = ({
       setSelectedAyah(undefined);
     }
   };
+
+  // Keyboard & TV-remote paging across all 604 connected pages (Arabic RTL order:
+  // ArrowLeft advances forward to next page/spread; ArrowRight steps back).
+  const jumpToPageRef = useRef(jumpToPage);
+  jumpToPageRef.current = jumpToPage;
+  const activePageRef = useRef(activePage);
+  activePageRef.current = activePage;
+  const layoutModeRef = useRef(effectiveLayoutMode);
+  layoutModeRef.current = effectiveLayoutMode;
+  const hudOpenRef = useRef(hudOpen);
+  hudOpenRef.current = hudOpen;
+  const activeSheetRef = useRef(activeSheet);
+  activeSheetRef.current = activeSheet;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (activeSheetRef.current !== 'none') {
+        if (e.key === 'Escape') {
+          setActiveSheet('none');
+        }
+        return;
+      }
+      if (layoutModeRef.current === 'surah') return;
+
+      const step = layoutModeRef.current === 'mushaf_spread' ? 2 : 1;
+      const current = activePageRef.current;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (singlePageMode) {
+          triggerMobileFlip('next');
+        } else {
+          jumpToPageRef.current(Math.min(604, current + step));
+        }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (singlePageMode) {
+          triggerMobileFlip('prev');
+        } else {
+          jumpToPageRef.current(Math.max(1, current - step));
+        }
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        jumpToPageRef.current(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        jumpToPageRef.current(604);
+      } else if (e.key === 'Escape' && hudOpenRef.current) {
+        setHudOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [singlePageMode]);
 
   const renderCalligraphicSurahBanner = (
     surahNumber: number,
@@ -1703,10 +1868,1018 @@ export const QuranView: React.FC<QuranViewProps> = ({
     );
   }
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const commitMobileFlipPage = (targetPage: number) => {
+    clearMobileFlipTimer();
+    setActivePage(targetPage);
+    const target = findMushafPageTarget(surahs, targetPage);
+    if (target) {
+      setActiveSurahNum(target.surah);
+      setSelectedAyah(undefined);
+    }
+    setMobileFlip(null);
+  };
+
+  const triggerMobileFlip = (direction: 'next' | 'prev') => {
+    const targetPage = direction === 'next' ? activePage + 1 : activePage - 1;
+    if (targetPage < 1 || targetPage > 604) return;
+    if (prefersReducedMotion) {
+      commitMobileFlipPage(targetPage);
+      return;
+    }
+    clearMobileFlipTimer();
+    setMobileFlip({targetPage, direction, progress: 0.02, phase: 'dragging'});
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setMobileFlip((prev) =>
+          prev && prev.targetPage === targetPage && prev.direction === direction
+            ? {targetPage, direction, progress: 1, phase: 'completing'}
+            : prev
+        );
+      });
+    });
+    flipTimerRef.current = window.setTimeout(() => {
+      commitMobileFlipPage(targetPage);
+    }, 330);
+  };
+
+  const handleMobileTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (mobileZoom > 1.01) {
+      touchStartRef.current = null;
+      return;
+    }
+    // If a previous flip animation is still mid-flight, finish it cleanly before starting a new drag
+    if (mobileFlip && mobileFlip.phase === 'completing') {
+      commitMobileFlipPage(mobileFlip.targetPage);
+    } else if (mobileFlip && mobileFlip.phase === 'canceling') {
+      clearMobileFlipTimer();
+      setMobileFlip(null);
+    }
+    const t = e.touches[0];
+    if (!t) return;
+    const width = e.currentTarget.clientWidth || window.innerWidth || 360;
+    const relX = t.clientX / width;
+    // Edge thumbing (outer 28% on left or right) makes page flipping effortless like paper
+    isEdgeDragRef.current = relX <= 0.28 || relX >= 0.72;
+    didDragRef.current = false;
+    touchStartRef.current = {x: t.clientX, y: t.clientY, time: Date.now(), width};
+    touchLockedRef.current = 'none';
+  };
+
+  const handleMobileTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    if (!start || mobileZoom > 1.01) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+
+    if (touchLockedRef.current === 'none') {
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        touchLockedRef.current = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'horizontal' : 'vertical';
+      }
+    }
+
+    if (touchLockedRef.current !== 'horizontal') return;
+    didDragRef.current = true;
+
+    // Arabic RTL Mushaf book physics:
+    // Drag RIGHT (dx > 0, e.g. from left edge) -> turns current page over to reveal NEXT page (+1)
+    // Drag LEFT  (dx < 0, e.g. from right edge) -> brings PREVIOUS page (-1) back over current page
+    const direction: 'next' | 'prev' = dx >= 0 ? 'next' : 'prev';
+    const targetPage = direction === 'next' ? activePage + 1 : activePage - 1;
+    if (targetPage < 1 || targetPage > 604) {
+      setMobileFlip(null);
+      return;
+    }
+
+    const span = Math.max(200, start.width * 0.78);
+    const rawProgress = Math.min(1, Math.max(0, Math.abs(dx) / span));
+    setMobileFlip({
+      targetPage,
+      direction,
+      progress: prefersReducedMotion ? 0 : rawProgress,
+      phase: 'dragging',
+    });
+  };
+
+  const handleMobileTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const lock = touchLockedRef.current;
+    touchLockedRef.current = 'none';
+
+    if (!start || lock !== 'horizontal' || mobileZoom > 1.01) {
+      return;
+    }
+
+    const t = e.changedTouches[0];
+    if (!t) {
+      setMobileFlip(null);
+      return;
+    }
+
+    const dx = t.clientX - start.x;
+    const dt = Math.max(1, Date.now() - start.time);
+    const velocity = Math.abs(dx) / dt; // px/ms
+    const direction: 'next' | 'prev' = dx >= 0 ? 'next' : 'prev';
+    const targetPage = direction === 'next' ? activePage + 1 : activePage - 1;
+
+    // Clear trailing click guard shortly after touch ends so regular taps continue working
+    window.setTimeout(() => {
+      didDragRef.current = false;
+    }, 80);
+
+    if (targetPage < 1 || targetPage > 604) {
+      setMobileFlip(null);
+      return;
+    }
+
+    const minDistance = isEdgeDragRef.current ? 32 : 52;
+    const isFlick = velocity > 0.32 && Math.abs(dx) > 22;
+    const shouldTurn = Math.abs(dx) >= minDistance || isFlick;
+
+    if (shouldTurn) {
+      if (prefersReducedMotion) {
+        commitMobileFlipPage(targetPage);
+        return;
+      }
+      clearMobileFlipTimer();
+      setMobileFlip({targetPage, direction, progress: 1, phase: 'completing'});
+      flipTimerRef.current = window.setTimeout(() => {
+        commitMobileFlipPage(targetPage);
+      }, 280);
+    } else {
+      if (prefersReducedMotion) {
+        setMobileFlip(null);
+        return;
+      }
+      clearMobileFlipTimer();
+      setMobileFlip((prev) =>
+        prev ? {...prev, progress: 0, phase: 'canceling'} : null
+      );
+      flipTimerRef.current = window.setTimeout(() => {
+        setMobileFlip(null);
+      }, 220);
+    }
+  };
+
+  const cycleMobileZoom = () => {
+    clearMobileFlipTimer();
+    setMobileFlip(null);
+    setMobileZoom((z) => (z < 1.1 ? 1.25 : z < 1.4 ? 1.5 : z < 1.7 ? 1.85 : 1));
+  };
+
+  const handleMobileReadingTap = () => {
+    if (didDragRef.current) return;
+    onRevealMobileAudio?.();
+    setHudOpen((v) => !v);
+  };
+
+  const renderMobileLeafContent = (leafPage: number, isInteractive: boolean) => {
+    if (!activeSurah) return null;
+    const leafSegments = getSegmentsForMushafPage(surahs, leafPage);
+    const leafQpcVerses = qpcPagesCache[leafPage] || [];
+    const wantsQpcForLeaf =
+      fontStyle === 'qpc_v2' &&
+      (!activeScript || activeScript.source === 'local') &&
+      !activeFontItem;
+    const isLeafQpcReady =
+      wantsQpcForLeaf &&
+      leafQpcVerses.length > 0 &&
+      Boolean(qpcFontReady[leafPage] || isQpcFontLoaded(leafPage));
+    const isLeafQpcPending =
+      wantsQpcForLeaf &&
+      !isLeafQpcReady &&
+      !qpcFontFailed[leafPage] &&
+      !qpcDataFailed[leafPage] &&
+      !hasQpcFontFailed(leafPage) &&
+      !cachedQpcDataFailed.has(leafPage);
+    const isLeafQpcActive = isLeafQpcReady;
+    const leafQpcLines = isLeafQpcActive ? groupQpcVersesByLine(leafQpcVerses, leafPage) : [];
+    const leafSajda = leafSegments.flatMap((seg) =>
+      seg.ayahs
+        .filter((a) => Boolean(quranInfo?.sajdas[`${seg.surah.number}:${a.n}`]))
+        .map((a) => ({
+          surahName: seg.surah.name,
+          ayahNum: a.n,
+          info: quranInfo!.sajdas[`${seg.surah.number}:${a.n}`],
+        }))
+    )[0];
+    const seenQpcAyahRefs = new Set<string>();
+    const isOpeningLeaf = leafPage <= 2;
+
+    // Responsive sizing tuned for phones (320px–599px) AND portrait/square tablets
+    // so the Mushaf fills the leaf cleanly top-to-bottom without clipping or wasted voids.
+    const mobileQpcBaseSize = isOpeningLeaf
+      ? isMobileLandscape
+        ? 'clamp(19px, 4.3dvh, 29px)'
+        : isTablet && !isMobile
+        ? 'clamp(28px, min(4.8vw, 3.85dvh), 44px)'
+        : 'clamp(19px, min(5.8vw, 3.6dvh), 32px)'
+      : isMobileLandscape
+      ? 'clamp(15px, 3.4dvh, 23px)'
+      : isTablet && !isMobile
+      ? 'clamp(21px, min(3.75vw, 3.2dvh), 35px)'
+      : 'clamp(14.5px, min(4.65vw, 2.95dvh), 27px)';
+
+    const mobileFallbackBaseSize = isOpeningLeaf
+      ? isMobileLandscape
+        ? 'clamp(19px, 4.3dvh, 29px)'
+        : isTablet && !isMobile
+        ? 'clamp(29px, min(4.9vw, 3.95dvh), 45px)'
+        : 'clamp(20px, min(6.0vw, 3.7dvh), 33px)'
+      : isMobileLandscape
+      ? 'clamp(15px, 3.3dvh, 22px)'
+      : isTablet && !isMobile
+      ? 'clamp(21px, min(3.6vw, 3.0dvh), 34px)'
+      : 'clamp(16px, min(4.5vw, 2.65dvh), 26px)';
+
+    return (
+      <div
+        className={`flex flex-col flex-1 w-full min-h-0 ${
+          isOpeningLeaf
+            ? 'px-4 py-4 justify-center gap-3'
+            : 'px-2.5 py-2 justify-between'
+        }`}
+      >
+        {leafSajda && (
+          <div className="shrink-0 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/45 px-2.5 py-1 text-[11px] font-bold text-[#8A6518] dark:text-[#E5C364] flex items-center justify-center gap-1">
+            <Sparkles className="w-3 h-3 shrink-0" />
+            <span className="truncate">
+              {isAr
+                ? `۩ سجدة تلاوة (${leafSajda.surahName} · آية ${toArabicIndic(leafSajda.ayahNum)})`
+                : `۩ Sajda (${leafSajda.surahName} · ${leafSajda.ayahNum})`}
+            </span>
+          </div>
+        )}
+
+        {isLeafQpcPending ? (
+          <div className="flex-1 flex flex-col items-center justify-center gap-2.5 text-[#8A6518] dark:text-[#E5C364]">
+            <Loader2 className="w-7 h-7 animate-spin opacity-80" />
+            <span className="font-quran text-lg opacity-85">
+              {isAr ? `جارٍ تجهيز صفحة ${toArabicIndic(leafPage)}...` : `Preparing page ${leafPage}...`}
+            </span>
+          </div>
+        ) : isLeafQpcActive ? (
+          <div
+            dir="rtl"
+            style={{
+              fontFamily: `'${getQpcFontFamily(leafPage)}', 'AmiriQuran', 'Amiri', serif`,
+              fontSize: mobileQpcBaseSize,
+            }}
+            className={`w-full flex-1 flex flex-col text-[#102A22] dark:text-[#FBF8F1] ${
+              isOpeningLeaf ? 'justify-center gap-2.5 py-1' : 'justify-between py-0.5'
+            }`}
+          >
+            {leafQpcLines.map((line) => {
+              const segSurah = line.surahHeaderSurahNumber
+                ? surahs.find((s) => s.number === line.surahHeaderSurahNumber)
+                : undefined;
+
+              return (
+                <React.Fragment key={`mqpc-${leafPage}-${line.lineNumber}`}>
+                  {line.surahHeaderSurahNumber && segSurah && (
+                    <div className={isOpeningLeaf ? 'py-1 shrink-0' : 'py-0.5 shrink-0'}>
+                      {renderCalligraphicSurahBanner(
+                        line.surahHeaderSurahNumber,
+                        segSurah.name,
+                        isOpeningLeaf
+                      )}
+                      {line.showBismillah && (
+                        <div className={isOpeningLeaf ? 'py-1.5' : 'py-0.5'}>
+                          <BismillahCalligraphy
+                            className={
+                              isOpeningLeaf
+                                ? 'w-56 h-11 text-[#0D3B2E] dark:text-[#E5C364] mx-auto'
+                                : 'w-44 h-8 text-[#0D3B2E] dark:text-[#E5C364] mx-auto'
+                            }
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div
+                    className={`w-full flex flex-nowrap items-baseline ${
+                      line.isCentered ? 'justify-center' : 'justify-between'
+                    } overflow-hidden gap-x-[0.03em] leading-[1.46]`}
+                  >
+                    {line.words.map((word) => {
+                      const verseKey = `${word.surahNumber}:${word.ayahNumber}`;
+                      const shouldAttachRef = isInteractive && !seenQpcAyahRefs.has(verseKey);
+                      if (shouldAttachRef) seenQpcAyahRefs.add(verseKey);
+
+                      const isVerseLive = Boolean(
+                        isAnyPlayingSelectedReciter &&
+                          word.surahNumber === liveTrackedSurahNum &&
+                          word.ayahNumber === liveTrackedAyah
+                      );
+                      const isExactWordLive = Boolean(
+                        isVerseLive &&
+                          activeTimeline?.hasWordTiming &&
+                          word.char_type_name === 'word' &&
+                          word.position === liveTrackedWordPos
+                      );
+                      const isWordSelected =
+                        word.surahNumber === activeSurah.number &&
+                        word.ayahNumber === selectedAyah;
+                      const isEndGlyph = word.char_type_name === 'end';
+
+                      return (
+                        <button
+                          key={word.id}
+                          ref={
+                            shouldAttachRef
+                              ? (el) => {
+                                  ayahElRefs.current[verseKey] = el;
+                                }
+                              : undefined
+                          }
+                          type="button"
+                          data-surah={word.surahNumber}
+                          data-ayah={word.ayahNumber}
+                          data-word-pos={word.position}
+                          tabIndex={isInteractive ? 0 : -1}
+                          onClick={(e) => {
+                            if (!isInteractive || didDragRef.current) return;
+                            e.stopPropagation();
+                            const targetSurahObj = surahs.find(
+                              (s) => s.number === word.surahNumber
+                            );
+                            if (readingMode === 'audio' && targetSurahObj) {
+                              void playSurahAtAyah(targetSurahObj, word.ayahNumber);
+                            } else {
+                              setActiveSurahNum(word.surahNumber);
+                              setSelectedAyah(word.ayahNumber);
+                              onRevealMobileAudio?.();
+                              setHudOpen(true);
+                            }
+                          }}
+                          aria-label={`Surah ${word.surahNumber} Ayah ${word.ayahNumber}`}
+                          className={`inline whitespace-nowrap px-[0.04em] rounded-[3px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] ${
+                            isExactWordLive
+                              ? 'bg-[#D4AF37]/45 dark:bg-[#E5C364]/35 text-[#07231B] dark:text-white underline decoration-[#B8862D] decoration-2 underline-offset-4'
+                              : isVerseLive
+                              ? 'bg-[#D4AF37]/20 dark:bg-[#D4AF37]/15 text-[#07231B] dark:text-white'
+                              : isWordSelected
+                              ? 'bg-[#0D3B2E]/10 dark:bg-white/12'
+                              : ''
+                          } ${isEndGlyph ? 'text-[#B8862D] dark:text-[#E5C364]' : ''}`}
+                        >
+                          {word.code_v2}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        ) : (
+          /* Balanced AmiriQuran / Riwayah Single-Page Fallback */
+          <div
+            className={`w-full flex-1 flex flex-col overflow-y-auto ${
+              isOpeningLeaf ? 'justify-center gap-3 py-2' : 'justify-between gap-2 py-1'
+            }`}
+          >
+            {leafSegments.map((seg) => {
+              const segScriptMap =
+                activeScript && activeScript.source !== 'local'
+                  ? scriptVersesByKey[`${activeScript.id}:${seg.surah.number}`]
+                  : undefined;
+
+              return (
+                <div key={`mseg-${leafPage}-${seg.surah.number}`} className="space-y-2">
+                  {seg.startsAtAyahOne && (
+                    <>
+                      {renderCalligraphicSurahBanner(
+                        seg.surah.number,
+                        seg.surah.name,
+                        isOpeningLeaf
+                      )}
+                      {seg.surah.number !== 1 && seg.surah.number !== 9 && (
+                        <div className={isOpeningLeaf ? 'py-1.5' : 'py-0.5'}>
+                          <BismillahCalligraphy
+                            className={
+                              isOpeningLeaf
+                                ? 'w-56 h-11 text-[#0D3B2E] dark:text-[#E5C364] mx-auto'
+                                : 'w-44 h-8 text-[#0D3B2E] dark:text-[#E5C364] mx-auto'
+                            }
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  <div
+                    dir="rtl"
+                    style={{
+                      fontFamily: unicodeFontStack,
+                      fontSize: mobileFallbackBaseSize,
+                    }}
+                    className={`font-quran text-[#102A22] dark:text-[#FBF8F1] ${
+                      isOpeningLeaf
+                        ? 'text-center leading-[2.25]'
+                        : 'text-justify leading-[2.05]'
+                    }`}
+                  >
+                    {seg.ayahs.map((ayah) => {
+                      const rawText = segScriptMap?.[ayah.n] || ayah.t;
+                      const displayText = stripLeadingBasmalah(
+                        seg.surah.number,
+                        ayah.n,
+                        rawText
+                      );
+                      const verseKey = `${seg.surah.number}:${ayah.n}`;
+                      const isLiveActive = Boolean(
+                        isAnyPlayingSelectedReciter &&
+                          seg.surah.number === liveTrackedSurahNum &&
+                          liveTrackedAyah === ayah.n
+                      );
+                      const isUserSelected =
+                        seg.surah.number === activeSurah.number &&
+                        selectedAyah === ayah.n;
+                      const isBookmarked =
+                        settings.khatmahBookmark?.surah === seg.surah.number &&
+                        settings.khatmahBookmark?.ayah === ayah.n;
+
+                      const onActivateAyah = (e?: React.SyntheticEvent) => {
+                        if (!isInteractive || didDragRef.current) return;
+                        e?.stopPropagation();
+                        if (readingMode === 'audio') {
+                          void playSurahAtAyah(seg.surah, ayah.n);
+                        } else {
+                          setActiveSurahNum(seg.surah.number);
+                          setSelectedAyah(ayah.n);
+                          onRevealMobileAudio?.();
+                          setHudOpen(true);
+                        }
+                      };
+
+                      return (
+                        <React.Fragment key={ayah.g}>
+                          <span
+                            ref={
+                              isInteractive
+                                ? (el) => {
+                                    ayahElRefs.current[verseKey] = el;
+                                  }
+                                : undefined
+                            }
+                            role="button"
+                            tabIndex={isInteractive ? 0 : -1}
+                            data-surah={seg.surah.number}
+                            data-ayah={ayah.n}
+                            data-live-ayah={isLiveActive ? 'true' : undefined}
+                            onClick={(e) => onActivateAyah(e)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onActivateAyah(e);
+                              }
+                            }}
+                            aria-label={`Surah ${seg.surah.number} Ayah ${ayah.n}`}
+                            style={{boxDecorationBreak: 'clone'}}
+                            className={`inline rounded px-0.5 transition-colors cursor-pointer ${
+                              isLiveActive
+                                ? 'bg-[#D4AF37]/20 dark:bg-[#D4AF37]/15 text-[#07231B] dark:text-white'
+                                : isUserSelected
+                                ? 'bg-[#0D3B2E]/10 dark:bg-white/12'
+                                : ''
+                            }`}
+                          >
+                            {renderAyahWithEndMedallion(
+                              displayText,
+                              ayah.n,
+                              isBookmarked,
+                              isLiveActive && activeTimeline?.hasWordTiming
+                                ? liveTrackedWordPos
+                                : undefined
+                            )}
+                          </span>{' '}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderMobileSinglePageMushaf = () => {
+    if (!activeSurah) return null;
+    const displayPage =
+      mobileFlip && mobileFlip.phase === 'completing'
+        ? mobileFlip.targetPage
+        : activePage;
+    const leafMeta = getPageMetaSummary(surahs, displayPage);
+    const leafSegments = getSegmentsForMushafPage(surahs, displayPage);
+    const firstSeg = leafSegments[0];
+    const firstAyah = firstSeg?.ayahs[0];
+    const firstAyahMeta = firstAyah
+      ? quranInfo?.ayahMeta[`${firstSeg.surah.number}:${firstAyah.n}`]
+      : undefined;
+
+    const isZoomed = mobileZoom > 1.01;
+    const isFlipping = Boolean(mobileFlip && !isZoomed);
+    const flip = mobileFlip;
+    const isAnimating =
+      flip?.phase === 'completing' || flip?.phase === 'canceling';
+    const animTransition = isAnimating
+      ? flip?.phase === 'completing'
+        ? 'transform 280ms cubic-bezier(0.22, 0.9, 0.25, 1), opacity 280ms ease'
+        : 'transform 210ms cubic-bezier(0.22, 0.85, 0.3, 1), opacity 210ms ease'
+      : 'none';
+
+    const p = flip ? flip.progress : 0;
+    const currentIsOpening = activePage <= 2;
+    const targetIsOpening = flip ? flip.targetPage <= 2 : false;
+
+    // 3D right-spine curl transforms mimicking turning real pages of a printed Arabic Mushaf
+    const activeTurnStyle: React.CSSProperties | undefined =
+      flip && flip.direction === 'next'
+        ? {
+            transformOrigin: 'right center',
+            transform: `translate3d(${p * 18}%, 0, 0) rotateY(${p * 82}deg)`,
+            opacity: p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1,
+            transition: animTransition,
+            boxShadow: `-18px 0 38px rgba(7, 35, 27, ${Math.min(0.38, p * 0.45)})`,
+            zIndex: 20,
+          }
+        : undefined;
+
+    const prevEnteringStyle: React.CSSProperties | undefined =
+      flip && flip.direction === 'prev'
+        ? {
+            transformOrigin: 'right center',
+            transform: `translate3d(${(1 - p) * 18}%, 0, 0) rotateY(${(1 - p) * 82}deg)`,
+            opacity: p < 0.28 ? Math.min(1, p / 0.28) : 1,
+            transition: animTransition,
+            boxShadow: `-18px 0 38px rgba(7, 35, 27, ${Math.min(0.38, (1 - p) * 0.45)})`,
+            zIndex: 20,
+          }
+        : undefined;
+
+    const castShadeOpacity =
+      flip && flip.direction === 'next'
+        ? Math.max(0, (1 - p) * 0.28)
+        : flip && flip.direction === 'prev'
+        ? Math.max(0, p * 0.28)
+        : 0;
+
+    return (
+      <div
+        data-testid="mobile-mushaf-shell"
+        dir={isAr ? 'rtl' : 'ltr'}
+        className="mobile-mushaf-shell bg-[#EFE7D4] dark:bg-[#051812]"
+      >
+        {/* Minimal single top bar (safe-area aware, updates live during page flip) */}
+        <header className="mobile-mushaf-topbar flex items-center justify-between gap-1.5 rounded-xl bg-[#0D3B2E] text-[#FBF8F1] border border-[#D4AF37]/40 shadow-sm">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {onExitQuran && (
+              <button
+                type="button"
+                data-testid="mushaf-exit-btn"
+                aria-label={isAr ? 'العودة إلى الرئيسية' : 'Exit to Home'}
+                onClick={() => onExitQuran()}
+                className="w-9 h-9 rounded-lg bg-[#D4AF37] text-[#07231B] flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Home className="w-4 h-4" />
+              </button>
+            )}
+            <span className="font-quran text-base sm:text-lg font-bold text-[#E5C364] truncate">
+              {leafMeta.primarySurah?.name || activeSurah.name}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0 text-[11px] font-bold">
+            {(loadingPageLayout || loadingScript) && (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5C364]" />
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setHudOpen(true);
+                setActiveSheet('pages');
+              }}
+              aria-label={isAr ? 'الانتقال إلى صفحة' : 'Jump to page'}
+              className="px-2 py-1 rounded-lg bg-white/10 text-[#E5C364] whitespace-nowrap cursor-pointer"
+            >
+              {isAr
+                ? `ج${toArabicIndic(leafMeta.juzNumber)}${firstAyahMeta ? `·ر${toArabicIndic(firstAyahMeta[2])}` : ''} · ص${toArabicIndic(displayPage)}`
+                : `J${leafMeta.juzNumber} · P${displayPage}`}
+            </button>
+            <button
+              type="button"
+              onClick={cycleMobileZoom}
+              aria-label={isAr ? 'تكبير الصفحة' : 'Zoom page'}
+              className={`h-9 px-1.5 rounded-lg border text-[11px] font-clock flex items-center gap-0.5 cursor-pointer ${
+                isZoomed
+                  ? 'bg-[#D4AF37] text-[#07231B] border-[#D4AF37]'
+                  : 'border-[#D4AF37]/35 text-[#E5C364] hover:bg-white/10'
+              }`}
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+              {isZoomed && <span>{mobileZoom}x</span>}
+            </button>
+            <button
+              type="button"
+              data-testid="mushaf-hud-toggle"
+              aria-label={isAr ? 'خيارات المصحف' : 'Mushaf Menu'}
+              onClick={() => {
+                onRevealMobileAudio?.();
+                setHudOpen((v) => !v);
+              }}
+              className="w-9 h-9 rounded-lg border border-[#D4AF37]/35 text-[#E5C364] hover:bg-white/10 flex items-center justify-center cursor-pointer"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Physical Paper 3D Page-Flip Stage: One visible page at rest, dual stacked leaves during turn */}
+        <div
+          data-testid="mobile-mushaf-viewport"
+          data-mushaf-page={activePage}
+          className={`mobile-mushaf-stage rounded-2xl ${isZoomed ? 'is-zoomed' : ''}`}
+          onTouchStart={handleMobileTouchStart}
+          onTouchMove={handleMobileTouchMove}
+          onTouchEnd={handleMobileTouchEnd}
+          onTouchCancel={handleMobileTouchEnd}
+          onClick={handleMobileReadingTap}
+        >
+          {/* Under-layer when flipping forward (next page revealed underneath current turning leaf) */}
+          {isFlipping && flip?.direction === 'next' && (
+            <div
+              aria-hidden="true"
+              className={`mobile-mushaf-layer ${
+                targetIsOpening ? 'mobile-mushaf-paper-opening' : 'mobile-mushaf-paper'
+              }`}
+              style={{zIndex: 10}}
+            >
+              <div className="mobile-mushaf-spine" />
+              {renderMobileLeafContent(flip.targetPage, false)}
+              <div
+                className="mobile-mushaf-fold-shade"
+                style={{
+                  background: `linear-gradient(to left, rgba(7, 35, 27, ${castShadeOpacity}) 0%, rgba(7, 35, 27, ${castShadeOpacity * 0.35}) 35%, transparent 72%)`,
+                  transition: animTransition,
+                }}
+              />
+            </div>
+          )}
+
+          {/* Active Current Page Leaf (lifts right-ward on forward flip, stays base on backward flip) */}
+          <div
+            style={
+              isZoomed
+                ? {width: `${Math.round(mobileZoom * 100)}%`}
+                : activeTurnStyle || {zIndex: 15}
+            }
+            className={`mobile-mushaf-layer ${isZoomed ? 'is-zoomed-flow' : ''} ${
+              currentIsOpening ? 'mobile-mushaf-paper-opening' : 'mobile-mushaf-paper'
+            }`}
+          >
+            <div className="mobile-mushaf-spine" />
+            {renderMobileLeafContent(activePage, true)}
+            {isFlipping && flip?.direction === 'next' && (
+              <>
+                <div
+                  className="mobile-mushaf-page-edge-glow"
+                  style={{opacity: Math.min(1, p * 2.2), transition: animTransition}}
+                />
+                <div
+                  className="mobile-mushaf-fold-shade"
+                  style={{
+                    background: `linear-gradient(to right, rgba(255, 250, 235, ${p * 0.14}) 0%, transparent 45%, rgba(7, 35, 27, ${p * 0.16}) 100%)`,
+                    transition: animTransition,
+                  }}
+                />
+              </>
+            )}
+            {isFlipping && flip?.direction === 'prev' && (
+              <div
+                className="mobile-mushaf-fold-shade"
+                style={{
+                  background: `linear-gradient(to left, rgba(7, 35, 27, ${castShadeOpacity}) 0%, rgba(7, 35, 27, ${castShadeOpacity * 0.35}) 35%, transparent 72%)`,
+                  transition: animTransition,
+                }}
+              />
+            )}
+          </div>
+
+          {/* Returning Previous Page Leaf (sweeps smoothly back down from right spine onto top) */}
+          {isFlipping && flip?.direction === 'prev' && (
+            <div
+              aria-hidden="true"
+              className={`mobile-mushaf-layer ${
+                targetIsOpening ? 'mobile-mushaf-paper-opening' : 'mobile-mushaf-paper'
+              }`}
+              style={prevEnteringStyle}
+            >
+              <div className="mobile-mushaf-spine" />
+              {renderMobileLeafContent(flip.targetPage, false)}
+              <div
+                className="mobile-mushaf-page-edge-glow"
+                style={{opacity: Math.min(1, (1 - p) * 2.2), transition: animTransition}}
+              />
+              <div
+                className="mobile-mushaf-fold-shade"
+                style={{
+                  background: `linear-gradient(to right, rgba(255, 250, 235, ${(1 - p) * 0.14}) 0%, transparent 45%, rgba(7, 35, 27, ${(1 - p) * 0.16}) 100%)`,
+                  transition: animTransition,
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Compact Single Bottom Navigation Strip (triggers smooth physical flip animation) */}
+        <footer className="mobile-mushaf-bottombar flex items-center justify-between gap-2 rounded-xl bg-[#FDF9EE] dark:bg-[#0D3227] border border-[#D4AF37]/40 shadow-sm text-xs font-bold">
+          <button
+            type="button"
+            disabled={displayPage <= 1}
+            onClick={() => triggerMobileFlip('prev')}
+            className="min-h-[38px] px-3 rounded-lg border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#E5C364] disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <ChevronRight className="w-4 h-4" />
+            <span>{isAr ? 'السابقة' : 'Prev'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setHudOpen(true);
+              setActiveSheet('pages');
+            }}
+            aria-label={isAr ? 'اختيار رقم الصفحة' : 'Select page number'}
+            className="min-h-[38px] px-3 rounded-lg font-clock text-[#8A6518] dark:text-[#E5C364] hover:bg-[#D4AF37]/10 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            — {toArabicIndic(displayPage)} / {toArabicIndic(604)} —
+          </button>
+
+          <button
+            type="button"
+            disabled={displayPage >= 604}
+            onClick={() => triggerMobileFlip('next')}
+            className="min-h-[38px] px-3 rounded-lg bg-[#0D3B2E] text-[#E5C364] hover:bg-[#134E3D] disabled:opacity-40 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span>{isAr ? 'التالية' : 'Next'}</span>
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        </footer>
+      </div>
+    );
+  };
+
+  if (singlePageMode && effectiveLayoutMode !== 'surah') {
+    return (
+      <div
+        data-testid="quran-fullscreen-shell"
+        className="relative h-[100dvh] w-full overflow-hidden bg-[#EFE7D4] dark:bg-[#051812]"
+      >
+        {renderMobileSinglePageMushaf()}
+
+        {/* Shared HUD Top & Bottom Bars when toggled */}
+        {hudOpen && activeSurah && (
+          <div
+            dir={isAr ? 'rtl' : 'ltr'}
+            data-testid="mushaf-hud-top"
+            className="fixed top-0 inset-x-0 z-40 bg-[#07231B]/95 backdrop-blur-md border-b border-[#D4AF37]/45 text-[#FBF8F1] shadow-xl px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {onExitQuran && (
+                  <button
+                    type="button"
+                    onClick={onExitQuran}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#D4AF37] text-[#07231B] text-[11px] font-bold cursor-pointer shrink-0"
+                  >
+                    <Home className="w-3.5 h-3.5" />
+                    <span>{isAr ? 'الرئيسية' : 'Home'}</span>
+                  </button>
+                )}
+                <span className="font-quran text-lg font-bold text-[#E5C364] truncate">
+                  {activeSurah.name}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchReadingMode(readingMode === 'audio' ? 'silent' : 'audio')}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#0D3B2E] border border-[#D4AF37]/40 text-[#E5C364] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  {readingMode === 'audio' ? (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>{isAr ? 'تلاوة' : 'Audio'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>{isAr ? 'صامت' : 'Silent'}</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={saveCurrentBookmark}
+                  className="p-2 rounded-lg border border-[#D4AF37]/40 text-[#E5C364] cursor-pointer"
+                  aria-label={isAr ? 'حفظ علامة' : 'Bookmark'}
+                >
+                  <Bookmark className="w-3.5 h-3.5 fill-[#D4AF37]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSheet('none');
+                    setHudOpen(false);
+                  }}
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                  className="p-2 rounded-lg bg-white/10 text-[#FBF8F1] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {hudOpen && (
+          <nav
+            dir={isAr ? 'rtl' : 'ltr'}
+            data-testid="mushaf-hud-bottom"
+            aria-label={isAr ? 'شريط أدوات المصحف' : 'Mushaf Tools Dock'}
+            className="fixed bottom-0 inset-x-0 z-40 bg-[#07231B]/97 backdrop-blur-md border-t border-[#D4AF37]/45 text-[#FBF8F1] shadow-2xl px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          >
+            <div className="grid grid-cols-4 gap-1.5">
+              {(
+                [
+                  {id: 'surahs', labelAr: 'الفهرس', labelEn: 'Surahs', Icon: HUD_BAR_ICONS.List},
+                  {id: 'juz', labelAr: 'الأجزاء', labelEn: 'Juz', Icon: HUD_BAR_ICONS.Layers},
+                  {id: 'pages', labelAr: 'الصفحات', labelEn: 'Pages', Icon: HUD_BAR_ICONS.ScrollText},
+                  {id: 'tafseer', labelAr: 'التفسير', labelEn: 'Tafseer', Icon: Languages},
+                  {id: 'reciters', labelAr: 'القراء', labelEn: 'Reciters', Icon: Headphones},
+                  {id: 'search', labelAr: 'البحث', labelEn: 'Search', Icon: HUD_BAR_ICONS.Search},
+                  {id: 'appearance', labelAr: 'الخط', labelEn: 'Fonts', Icon: Sliders},
+                  {id: 'more', labelAr: 'المزيد', labelEn: 'More', Icon: HUD_BAR_ICONS.Compass},
+                ] as const
+              ).map(({id, labelAr, labelEn, Icon}) => {
+                const isSelected = activeSheet === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveSheet((prev) => (prev === id ? 'none' : id))}
+                    className={`min-h-[44px] py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#D4AF37] text-[#07231B]'
+                        : 'text-[#FBF8F1]/90 hover:bg-white/10'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate max-w-full">{isAr ? labelAr : labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+
+        <MushafHudSheets
+          activeSheet={activeSheet}
+          onCloseSheet={() => setActiveSheet('none')}
+          onCloseAllHud={() => {
+            setActiveSheet('none');
+            setHudOpen(false);
+          }}
+          settings={settings}
+          labels={labels}
+          surahs={surahs}
+          activeSurah={activeSurah}
+          activePage={activePage}
+          visiblePages={visiblePages}
+          selectedAyah={selectedAyah}
+          onJumpToSurah={jumpToSurah}
+          onJumpToPage={jumpToPage}
+          surahQuery={surahQuery}
+          onChangeSurahQuery={setSurahQuery}
+          filteredSurahs={filteredSurahs}
+          juzSchedule={juzSchedule}
+          pageJumpInput={pageJumpInput}
+          onChangePageJumpInput={setPageJumpInput}
+          ayahSearchQuery={ayahSearchQuery}
+          onChangeAyahSearchQuery={setAyahSearchQuery}
+          globalAyahMatches={globalAyahMatches}
+          fontStyle={fontStyle}
+          onSelectBuiltinFontStyle={setFontStyle}
+          quranCatalog={quranCatalog}
+          activeScript={activeScript}
+          activeFontItem={activeFontItem}
+          onUpdateSettings={onUpdateSettings}
+          activeEdition={activeEdition}
+          activeTranslitEdition={activeTranslitEdition}
+          editionFilter={editionFilter}
+          onChangeEditionFilter={setEditionFilter}
+          editionQuery={editionQuery}
+          onChangeEditionQuery={setEditionQuery}
+          filteredEditions={filteredEditions}
+          editionVersesByKey={editionVersesByKey}
+          translationsEn={translationsEn}
+          loadingEdition={loadingEdition}
+          editionError={editionError}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          readingMode={readingMode}
+          onSwitchReadingMode={handleSwitchReadingMode}
+          reciters={reciters}
+          filteredReciters={filteredReciters}
+          totalMoshafsCount={totalMoshafsCount}
+          selectedReciter={selectedReciter}
+          selectedMoshaf={selectedMoshaf}
+          loadedAudioSurah={loadedAudioSurah}
+          isAnyPlayingSelectedReciter={isAnyPlayingSelectedReciter}
+          isAudioPlaying={isAudioPlaying}
+          audioCurrentTime={audioCurrentTime}
+          audioDuration={audioDuration}
+          loadingTimeline={loadingTimeline}
+          activeTimeline={activeTimeline}
+          syncModeBadgeLabel={syncModeBadgeLabel}
+          liveTrackedAyah={liveTrackedAyah}
+          repeatMode={repeatMode}
+          onChangeRepeatMode={setRepeatMode}
+          repeatRangeStart={repeatRangeStart}
+          onChangeRepeatRangeStart={setRepeatRangeStart}
+          repeatRangeEnd={repeatRangeEnd}
+          onChangeRepeatRangeEnd={setRepeatRangeEnd}
+          onSelectReciterPreservingVerse={handleSelectReciterPreservingVerse}
+          onPlaySurahAtAyah={(s, a) => void playSurahAtAyah(s, a)}
+          onPlaySurah={(s, sec) => void handlePlaySurah(s, sec)}
+          onToggleGlobalAudio={onToggleGlobalAudio}
+          onStopAudio={onStopAudio}
+          onSeekAudio={onSeekAudio}
+          onStepVerse={handleStepVerse}
+          onStepSurah={handleStepSurah}
+          reciterDrawerTab={reciterDrawerTab}
+          onChangeReciterDrawerTab={setReciterDrawerTab}
+          reciterSyncFilter={reciterSyncFilter}
+          onChangeReciterSyncFilter={setReciterSyncFilter}
+          reciterQuery={reciterQuery}
+          onChangeReciterQuery={setReciterQuery}
+          ayahReciterQuery={ayahReciterQuery}
+          onChangeAyahReciterQuery={setAyahReciterQuery}
+          filteredAyahReciters={filteredAyahReciters}
+          activeAyahReciter={activeAyahReciter}
+          showAddReciter={showAddReciter}
+          onToggleShowAddReciter={() => {
+            setShowAddReciter((v) => !v);
+            setCustomReciterError(null);
+          }}
+          customReciterNameAr={customReciterNameAr}
+          onChangeCustomReciterNameAr={setCustomReciterNameAr}
+          customReciterNameEn={customReciterNameEn}
+          onChangeCustomReciterNameEn={setCustomReciterNameEn}
+          customMoshafName={customMoshafName}
+          onChangeCustomMoshafName={setCustomMoshafName}
+          customServerUrl={customServerUrl}
+          onChangeCustomServerUrl={setCustomServerUrl}
+          customReciterError={customReciterError}
+          onAddCustomReciter={handleAddCustomReciter}
+          onDeleteCustomReciter={handleDeleteCustomReciter}
+          syncingReciters={syncingReciters}
+          onSyncOnlineReciters={() => void handleSyncOnlineReciters()}
+          reciterSyncNotice={reciterSyncNotice}
+          cachedKeys={cachedKeys}
+          downloadingKey={downloadingKey}
+          batchProgress={batchProgress}
+          downloadError={downloadError}
+          onDownloadSurah={(s) => void handleDownloadSurah(s)}
+          onBatchDownloadShortSurahs={() => void handleBatchDownloadShortSurahs()}
+          moreTab={moreTab}
+          onChangeMoreTab={setMoreTab}
+          activeBitaqah={activeBitaqah}
+          onPlayCardAudio={onPlayCardAudio}
+          arabicTafseerId={arabicTafseerId}
+          onChangeArabicTafseerId={setArabicTafseerId}
+          quranInfo={quranInfo}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       data-testid="quran-fullscreen-shell"
-      className={`relative min-h-[100dvh] w-full flex flex-col justify-between bg-[#F4EFE3] dark:bg-[#071E17] islamic-lattice-bg p-1 sm:p-1.5 ${
+      className={`desktop-mushaf-shell relative min-h-[100dvh] w-full flex flex-col justify-between bg-[#F4EFE3] dark:bg-[#071E17] islamic-lattice-bg p-1 sm:p-2 ${
         hudOpen ? 'pb-20 pt-14' : ''
       }`}
     >
@@ -1922,8 +3095,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     onClick={() => setHudOpen((v) => !v)}
                     className={`${
                       isSpreadLeaf
-                        ? 'w-full h-full flex flex-col justify-between min-h-[calc(100dvh-5.5rem)]'
-                        : 'w-full min-h-[calc(100dvh-0.75rem)] flex flex-col justify-between'
+                        ? 'w-full h-full flex flex-col justify-between'
+                        : 'w-full min-h-[calc(100dvh-1.25rem)] max-w-4xl mx-auto flex flex-col justify-between'
                     } rounded-2xl bg-[#FDF9EE] dark:bg-[#08241C] ${
                       isSpreadLeaf ? 'px-3 py-2 sm:px-5 sm:py-2.5' : 'px-4 py-3 sm:px-8 sm:py-4'
                     } space-y-1 cursor-pointer select-text ${
@@ -1989,10 +3162,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex-1 flex flex-col justify-center space-y-3">
+                      <div
+                        className={`flex-1 flex flex-col ${
+                          isOpeningLeaf ? 'justify-center space-y-3' : 'justify-between gap-2'
+                        }`}
+                      >
 
                       {leafSajda && (
-                        <div className="rounded-lg bg-[#D4AF37]/12 border border-[#D4AF37]/40 px-3 py-1 text-xs font-bold text-[#8A6518] dark:text-[#E5C364] flex items-center justify-center gap-1.5">
+                        <div className="rounded-lg bg-[#D4AF37]/12 border border-[#D4AF37]/40 px-3 py-1 text-xs font-bold text-[#8A6518] dark:text-[#E5C364] flex items-center justify-center gap-1.5 shrink-0">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             {isAr
@@ -2017,8 +3194,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             fontFamily: `'${getQpcFontFamily(leafPage)}', 'AmiriQuran', 'Amiri', serif`,
                             '--qpc-max': `${qpcMaxPx}px`,
                           } as React.CSSProperties}
-                          className={`${qpcFontSizeClass} text-[#0D3B2E] dark:text-[#FBF8F1] ${
-                            isOpeningLeaf ? 'space-y-1.5' : 'space-y-0'
+                          className={`${qpcFontSizeClass} flex-1 flex flex-col text-[#0D3B2E] dark:text-[#FBF8F1] ${
+                            isOpeningLeaf ? 'justify-center space-y-1.5' : 'justify-between py-0.5'
                           }`}
                         >
                           {leafQpcLines.map((line) => {
@@ -2287,17 +3464,17 @@ export const QuranView: React.FC<QuranViewProps> = ({
               if (effectiveLayoutMode === 'mushaf_spread') {
                 const spread = getSpreadPagePair(activePage);
                 return (
-                  <div className="w-full flex-1 flex flex-col justify-between gap-1.5">
+                  <div className="mushaf-spread-wrap w-full mx-auto flex-1 flex flex-col justify-between gap-1.5">
                     <div
                       dir="rtl"
                       data-testid="mushaf-spread-container"
-                      className="mushaf-spine-spread rounded-2xl p-1 sm:p-1.5 grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3 items-stretch w-full flex-1"
+                      className="desktop-mushaf-spread mushaf-spine-spread rounded-2xl p-1 sm:p-1.5 grid grid-cols-2 gap-2 lg:gap-3 items-stretch w-full flex-1"
                     >
-                      <div className="min-w-0">{renderMushafLeaf(spread.rightPage, true)}</div>
+                      <div className="min-w-0 flex">{renderMushafLeaf(spread.rightPage, true)}</div>
                       {spread.leftPage ? (
-                        <div className="min-w-0">{renderMushafLeaf(spread.leftPage, true)}</div>
+                        <div className="min-w-0 flex">{renderMushafLeaf(spread.leftPage, true)}</div>
                       ) : (
-                        <div className="hidden lg:flex items-center justify-center rounded-2xl border border-[#D4AF37]/25 bg-[#FDF9EE]/60 dark:bg-[#08241C]/60 p-8 text-xs font-bold text-[#8A6518] dark:text-[#E5C364]">
+                        <div className="flex items-center justify-center rounded-2xl border border-[#D4AF37]/25 bg-[#FDF9EE]/60 dark:bg-[#08241C]/60 p-8 text-xs font-bold text-[#8A6518] dark:text-[#E5C364]">
                           {isAr ? 'ختم المصحف الشريف' : 'End of Mushaf'}
                         </div>
                       )}

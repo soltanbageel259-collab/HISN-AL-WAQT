@@ -37,6 +37,7 @@ import {
   formatHijriDate,
 } from '../utils/prayerEngine';
 import {getTvShowcasePool, selectRotatingDhikr} from '../utils/tvDhikr';
+import {getAppBackground} from '../utils/backgrounds';
 
 interface TVDisplayViewProps {
   now: Date;
@@ -57,6 +58,8 @@ interface TVDisplayViewProps {
   onPlayDhikrAudio: (item: DhikrItem) => void;
   onPlayTasbeehPhrase: (phrase: TasbeehPhraseItem) => void;
   onPreviewMuezzin: () => void;
+  isMobile?: boolean;
+  isMobileLandscape?: boolean;
 }
 
 const TV_PRAYER_ICONS: Record<PrayerName, React.ReactNode> = {
@@ -85,6 +88,8 @@ export const TVDisplayView: React.FC<TVDisplayViewProps> = ({
   onStopSequential,
   onPlayTasbeehPhrase,
   onPreviewMuezzin,
+  isMobile = false,
+  isMobileLandscape = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -209,13 +214,270 @@ export const TVDisplayView: React.FC<TVDisplayViewProps> = ({
     }
   };
 
+  const activeBackground = getAppBackground(settings.backgroundId);
+
+  if (isMobile) {
+    return (
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={labels.navTv}
+        className="mobile-clock-shell fixed inset-0 z-50 bg-[#07231B] text-[#FBF8F1] overflow-y-auto flex flex-col gap-2.5 islamic-lattice-bg"
+      >
+        {/* Compact Mobile Clock Header synced with Islamic Background Gallery */}
+        <header className="relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-[#0D3B2E]/95 shadow-lg shrink-0">
+          <img
+            src={activeBackground.img}
+            alt={settings.language === 'ar' ? activeBackground.labelAr : activeBackground.labelEn}
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#07231B]/85 via-[#0D3B2E]/75 to-[#07231B]/95" />
+
+          <div
+            className={`relative z-10 p-3 flex ${
+              isMobileLandscape ? 'flex-row items-center justify-between gap-3' : 'flex-col gap-2'
+            }`}
+          >
+            {/* Top Utility Strip: Brand + Compact Actions */}
+            <div className="flex items-center justify-between gap-2 w-full">
+              <div className="min-w-0">
+                <div className="font-quran text-xl leading-none font-bold text-[#E5C364]">
+                  حِصْنُ الوَقْت
+                </div>
+                <div className="text-[10px] tracking-[0.14em] text-white/80 truncate mt-0.5">
+                  {settings.language === 'ar' ? settings.location.nameAr : settings.location.nameEn}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleToggleTvVoice}
+                  aria-label="Toggle continuous sequential Adhkar reading"
+                  className={`min-w-[38px] min-h-[38px] p-2 rounded-xl border flex items-center justify-center cursor-pointer ${
+                    settings.tvAutoSpeak || isSequentialPlaying
+                      ? 'bg-[#D4AF37] text-[#0D3B2E] border-[#D4AF37]'
+                      : 'bg-[#07231B]/90 text-[#E5C364] border-[#D4AF37]/40'
+                  }`}
+                >
+                  {settings.tvAutoSpeak || isSequentialPlaying ? (
+                    <Volume2 className="w-4 h-4" />
+                  ) : (
+                    <VolumeX className="w-4 h-4" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  aria-label="Toggle Fullscreen"
+                  className="min-w-[38px] min-h-[38px] p-2 rounded-xl bg-[#07231B]/90 border border-[#D4AF37]/40 text-[#E5C364] flex items-center justify-center cursor-pointer"
+                >
+                  {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onExitTV}
+                  className="min-h-[38px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                >
+                  {settings.language === 'ar' ? 'خروج' : 'Exit'}
+                </button>
+              </div>
+            </div>
+
+            {/* Big Readable Clock + Dates */}
+            <div className={`flex flex-col ${isMobileLandscape ? 'items-end shrink-0' : 'items-center text-center pt-1'}`}>
+              <div dir="ltr" className="inline-flex items-baseline gap-1.5">
+                <span
+                  className={`font-clock leading-none font-bold text-white tracking-tight ${
+                    isMobileLandscape ? 'text-3xl' : 'text-[2.45rem]'
+                  }`}
+                >
+                  {clock.time}
+                </span>
+                {clock.period && (
+                  <span className="text-sm font-bold text-[#E5C364]">{clock.period}</span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] text-[#FBF8F1]/90 mt-1">
+                <span>{gregorian}</span>
+                <span className="text-[#E5C364]">·</span>
+                <span className="font-bold text-[#E5C364]">{hijri.full}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Next Prayer Highlight + Responsive Prayer Grid */}
+        <section className="rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/45 p-2.5 space-y-2 shrink-0">
+          <div className="rounded-xl bg-[#0D3B2E] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 border border-[#D4AF37]/50">
+            <div className="min-w-0">
+              <div className="text-[11px] text-[#E5C364] font-semibold">
+                {prayers.activeIqamahPrayer ? labels.iqamahIn : labels.nextPrayer}
+              </div>
+              <div className="text-base font-bold leading-tight">
+                {labels.prayers[prayers.activeIqamahPrayer || prayers.nextPrayer]}
+              </div>
+            </div>
+            <div dir="ltr" className="font-clock text-2xl font-bold text-[#E5C364] leading-none shrink-0">
+              {prayers.activeIqamahPrayer
+                ? prayers.iqamahRemainingText
+                : prayers.countdownText}
+            </div>
+          </div>
+
+          <div
+            className={`grid gap-1.5 ${
+              isMobileLandscape ? 'grid-cols-5' : 'grid-cols-2'
+            }`}
+          >
+            {prayers.prayers.map((entry, idx) => {
+              const isNext = entry.key === prayers.nextPrayer;
+              const spanLast = !isMobileLandscape && idx === 4 ? 'col-span-2' : '';
+              return (
+                <div
+                  key={entry.key}
+                  className={`rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5 border ${spanLast} ${
+                    isNext
+                      ? 'bg-[#DCEAD7] dark:bg-[#16513F] border-[#0D3B2E] dark:border-[#E5C364]'
+                      : 'bg-white/80 dark:bg-[#08241C] border-[#D4AF37]/25'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {TV_PRAYER_ICONS[entry.key]}
+                    <span className="text-xs sm:text-sm font-bold truncate">
+                      {labels.prayers[entry.key]}
+                    </span>
+                  </div>
+                  <span dir="ltr" className="font-clock text-xs sm:text-sm font-bold shrink-0">
+                    {entry.formatted}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Active / Rotating Dhikr Card */}
+        <article className="rounded-2xl bg-gradient-to-b from-[#0F4334] to-[#08241C] border border-[#D4AF37]/50 p-3.5 flex flex-col justify-between items-center text-center gap-2.5 flex-1">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold text-[#E5C364]">
+            {isSequentialPlaying ? <ListMusic className="w-3.5 h-3.5" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            <span>{labels.currentDhikr}</span>
+            <span className="text-white/60">·</span>
+            {activeSequentialItem && sequentialPosition ? (
+              <span className="font-clock text-[11px] text-white/90">
+                {sequentialPosition.index + 1}/{sequentialPosition.total}
+              </span>
+            ) : (
+              <span className="font-clock text-[11px] text-white/85">
+                {rotating.secondsUntilNext}s
+              </span>
+            )}
+          </div>
+
+          <p dir="rtl" className="font-adhkar text-xl leading-[2.0] text-white px-1">
+            {displayedCenterDhikr.arabic}
+          </p>
+
+          <div className="w-full space-y-2">
+            <div className="text-[11px] text-[#E5C364]/90">
+              {displayedCenterDhikr.source} · {displayedCenterDhikr.authenticity}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {activeSequentialItem ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onStepSequential(-1)}
+                    className="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center gap-1 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                    <span>{settings.language === 'ar' ? 'السابق' : 'Prev'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (settings.tvAutoSpeak) onToggleAutoSpeak();
+                      onStopSequential();
+                    }}
+                    className="min-h-[40px] px-3 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    <Square className="w-3 h-3" />
+                    <span>{settings.language === 'ar' ? 'إيقاف' : 'Stop'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onStepSequential(1)}
+                    className="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>{settings.language === 'ar' ? 'التالي' : 'Next'}</span>
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const startIdx = Math.max(
+                      0,
+                      showcasePool.findIndex((d) => d.id === rotating.item.id)
+                    );
+                    onStartSequentialAdhkar(showcasePool, startIdx);
+                  }}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#D4AF37] text-[#0D3B2E] hover:bg-[#e5c364] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>
+                    {settings.language === 'ar' ? 'تشغيل الأذكار بالدور' : 'Play Continuously'}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </article>
+
+        {/* Compact Bottom Muezzin + Tasbeeh Row */}
+        <div className="rounded-2xl bg-[#0D3B2E] border border-[#D4AF37]/40 px-3 py-2.5 flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] text-[#E5C364] font-semibold">{labels.selectedMuezzin}</div>
+            <div className="text-xs font-bold truncate text-white">
+              {settings.language === 'ar' ? selectedMuezzin.nameAr : selectedMuezzin.nameEn}
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onPlayTasbeehPhrase(currentTasbeeh)}
+              className="min-h-[38px] px-2.5 rounded-xl bg-white/10 border border-[#D4AF37]/30 text-[#E5C364] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>{settings.language === 'ar' ? 'تسبيح' : 'Tasbeeh'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onPreviewMuezzin}
+              aria-label={labels.previewListen}
+              className="min-w-[38px] min-h-[38px] p-2 rounded-xl bg-[#D4AF37] text-[#0D3B2E] flex items-center justify-center cursor-pointer"
+            >
+              <Play className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
       role="region"
       aria-label={labels.navTv}
-      className="fixed inset-0 z-50 bg-[#07231B] text-[#FBF8F1] overflow-y-auto flex flex-col justify-between p-[max(clamp(0.75rem,1.8vw,2.25rem),env(safe-area-inset-top))] gap-[clamp(0.75rem,1.4vw,1.5rem)] islamic-lattice-bg"
+      className="fixed inset-0 z-50 bg-[#07231B] text-[#FBF8F1] overflow-y-auto p-[max(clamp(0.75rem,1.8vw,2.25rem),env(safe-area-inset-top))] islamic-lattice-bg"
     >
+      <div className="max-w-[2400px] mx-auto w-full min-h-full flex flex-col justify-between gap-[clamp(0.75rem,1.4vw,1.5rem)]">
       {/* Top Banner Row */}
       <header className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center rounded-2xl bg-[#0D3B2E]/95 border border-[#D4AF37]/40 p-4 shadow-lg">
         {/* Clock & Dates */}
@@ -234,11 +496,11 @@ export const TVDisplayView: React.FC<TVDisplayViewProps> = ({
           </div>
         </div>
 
-        {/* Makkah Panoramic Center */}
+        {/* Panoramic Center synced with Islamic Background Gallery */}
         <div className="lg:col-span-4 relative h-[clamp(5.5rem,7vw,9.5rem)] rounded-xl overflow-hidden border border-[#D4AF37]/30">
           <img
-            src="/src/assets/images/makkah_haram_banner_1797345409250.jpg"
-            alt="Masjid al-Haram"
+            src={activeBackground.img}
+            alt={settings.language === 'ar' ? activeBackground.labelAr : activeBackground.labelEn}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
@@ -554,6 +816,7 @@ export const TVDisplayView: React.FC<TVDisplayViewProps> = ({
           ))}
         </nav>
       )}
+      </div>
     </div>
   );
 };

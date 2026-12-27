@@ -35,6 +35,7 @@ import type {
 } from '../types';
 import {SUPPORTED_LANGUAGES, type UILabels} from '../utils/i18n';
 import {ADVANCE_ALERT_OPTIONS, IQAMAH_DELAY_OPTIONS} from '../utils/prayerEngine';
+import {APP_BACKGROUNDS} from '../utils/backgrounds';
 
 interface SettingsAdminViewProps {
   initialSection: 'settings' | 'admin';
@@ -103,14 +104,7 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
   const [newEvMonth, setNewEvMonth] = useState(9);
   const [newEvDay, setNewEvDay] = useState(1);
 
-  const backgrounds: {id: AppSettings['backgroundId']; labelAr: string; labelEn: string; img: string}[] = [
-    {id: 'makkah', labelAr: 'الحرم المكي', labelEn: 'Masjid al-Haram', img: '/src/assets/images/makkah_haram_banner_1797345409250.jpg'},
-    {id: 'madinah', labelAr: 'المسجد النبوي', labelEn: 'Masjid an-Nabawi', img: '/src/assets/images/madinah_prophetic_mosque_1797345409065.jpg'},
-    {id: 'meadow', labelAr: 'إشراقة الفجر', labelEn: 'Morning Meadow', img: '/src/assets/images/adhkar_morning_meadow_1797345410160.jpg'},
-    {id: 'archway', labelAr: 'رحاب المسجد', labelEn: 'Mosque Courtyard', img: '/src/assets/images/islamic_archway_dusk_1797345410874.jpg'},
-    {id: 'emerald_lattice', labelAr: 'زخرفة زمردية', labelEn: 'Emerald Lattice', img: '/src/assets/images/hisn_brand_emblem_1797345412491.jpg'},
-    {id: 'night_sanctuary', labelAr: 'سكينة الليل', labelEn: 'Night Sanctuary', img: '/src/assets/images/quran_rehal_featured_1797345408516.jpg'},
-  ];
+  const backgrounds = APP_BACKGROUNDS;
 
   const faqs = [
     {
@@ -380,219 +374,225 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
                     const advMinutes = settings.prayerAdvanceMinutes?.[prayerKey] ?? 0;
                     const soundId = settings.prayerNotificationSound?.[prayerKey] ?? 'default_muezzin';
                     const iqamahDelay = settings.iqamahMinutes?.[prayerKey] ?? 15;
-                    const iqamahSoundId = settings.prayerIqamahSound?.[prayerKey] ?? 'default_iqamah';
+                    const iqamahSoundId = settings.prayerIqamahSound?.[prayerKey] ?? 'iqamah:iqamah_hadrawi';
 
                     return (
                       <div
                         key={prayerKey}
-                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-[#FAF6EC] dark:bg-[#0D3227]/80 border border-[#D4AF37]/20"
+                        className="p-3 rounded-xl bg-[#FAF6EC] dark:bg-[#0D3227]/80 border border-[#D4AF37]/20 space-y-2.5"
                       >
-                        <label className="sm:col-span-2 xl:col-span-2 flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={enabled}
-                            onChange={(e) =>
-                              onUpdateSettings({
-                                prayerAdhanEnabled: {
-                                  ...settings.prayerAdhanEnabled,
-                                  [prayerKey]: e.target.checked,
-                                },
-                              })
-                            }
-                            className="w-4 h-4 accent-[#0D3B2E]"
-                          />
-                          <span className="font-bold text-sm text-[#0D3B2E] dark:text-[#FBF8F1]">
-                            {labels.prayers[prayerKey]}
-                          </span>
-                        </label>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={enabled}
+                              onChange={(e) =>
+                                onUpdateSettings({
+                                  prayerAdhanEnabled: {
+                                    ...settings.prayerAdhanEnabled,
+                                    [prayerKey]: e.target.checked,
+                                  },
+                                })
+                              }
+                              className="w-4 h-4 accent-[#0D3B2E]"
+                            />
+                            <span className="font-bold text-sm text-[#0D3B2E] dark:text-[#FBF8F1]">
+                              {labels.prayers[prayerKey]}
+                            </span>
+                          </label>
 
-                        <div className="xl:col-span-2">
-                          <select
-                            aria-label={`${labels.prayers[prayerKey]} advance alert minutes`}
-                            value={advMinutes}
-                            disabled={!enabled || !settings.remindersEnabled}
-                            onChange={(e) =>
-                              onUpdateSettings({
-                                prayerAdvanceMinutes: {
-                                  ...settings.prayerAdvanceMinutes,
-                                  [prayerKey]: Number(e.target.value) as AdvanceAlertMinutes,
-                                },
-                              })
-                            }
-                            className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            {ADVANCE_ALERT_OPTIONS.map((mins) => (
-                              <option key={mins} value={mins}>
-                                {mins === 0
-                                  ? settings.language === 'ar'
-                                    ? 'عند وقت الأذان فقط'
-                                    : 'At prayer time only'
-                                  : settings.language === 'ar'
-                                  ? `مسبق: ${mins} د`
-                                  : `Advance: ${mins}m`}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={!enabled || !settings.remindersEnabled || soundId === 'silent'}
+                              onClick={() => onTestPrayerAlertSound(prayerKey, 'adhan')}
+                              title={settings.language === 'ar' ? 'تجربة الأذان' : 'Test Adhan'}
+                              className="px-3 py-1.5 rounded-lg border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-[11px] font-bold text-[#0D3B2E] dark:text-[#E5C364] disabled:opacity-45 cursor-pointer shrink-0"
+                            >
+                              {settings.language === 'ar' ? 'أذان' : 'Adhan'}
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={!enabled || !settings.remindersEnabled || iqamahSoundId === 'silent'}
+                              onClick={() => onTestPrayerAlertSound(prayerKey, 'iqamah')}
+                              title={settings.language === 'ar' ? 'تجربة الإقامة' : 'Test Iqamah'}
+                              className="px-3 py-1.5 rounded-lg border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-[11px] font-bold text-[#0D3B2E] dark:text-[#E5C364] disabled:opacity-45 cursor-pointer shrink-0"
+                            >
+                              {settings.language === 'ar' ? 'إقامة' : 'Iqamah'}
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="xl:col-span-3">
-                          <select
-                            aria-label={`${labels.prayers[prayerKey]} notification sound`}
-                            value={soundId}
-                            disabled={!enabled || !settings.remindersEnabled}
-                            onChange={(e) =>
-                              onUpdateSettings({
-                                prayerNotificationSound: {
-                                  ...settings.prayerNotificationSound,
-                                  [prayerKey]: e.target.value as PrayerNotificationSoundId,
-                                },
-                              })
-                            }
-                            className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            {ADHAN_SOUND_PRESETS.map((preset) => (
-                              <option key={preset.id} value={preset.id}>
-                                {settings.language === 'ar' ? preset.labelAr : preset.labelEn}
-                              </option>
-                            ))}
-                            <optgroup
-                              label={
-                                settings.language === 'ar'
-                                  ? `أصوات المؤذنين (${MUEZZINS.length} مؤذناً)`
-                                  : `Muezzin Voices (${MUEZZINS.length})`
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2.5 items-center">
+                          <div className="xl:col-span-2">
+                            <select
+                              aria-label={`${labels.prayers[prayerKey]} advance alert minutes`}
+                              value={advMinutes}
+                              disabled={!enabled || !settings.remindersEnabled}
+                              onChange={(e) =>
+                                onUpdateSettings({
+                                  prayerAdvanceMinutes: {
+                                    ...settings.prayerAdvanceMinutes,
+                                    [prayerKey]: Number(e.target.value) as AdvanceAlertMinutes,
+                                  },
+                                })
                               }
+                              className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                             >
-                              {MUEZZINS.map((m) => (
-                                <option key={m.id} value={`muezzin:${m.id}`}>
-                                  {settings.language === 'ar' ? m.nameAr : m.nameEn}
+                              {ADVANCE_ALERT_OPTIONS.map((mins) => (
+                                <option key={mins} value={mins}>
+                                  {mins === 0
+                                    ? settings.language === 'ar'
+                                      ? 'عند وقت الأذان فقط'
+                                      : 'At prayer time only'
+                                    : settings.language === 'ar'
+                                    ? `مسبق: ${mins} د`
+                                    : `Advance: ${mins}m`}
                                 </option>
                               ))}
-                            </optgroup>
-                            {userTracks.length > 0 && (
+                            </select>
+                          </div>
+
+                          <div className="xl:col-span-4 min-w-0">
+                            <select
+                              aria-label={`${labels.prayers[prayerKey]} notification sound`}
+                              value={soundId}
+                              disabled={!enabled || !settings.remindersEnabled}
+                              onChange={(e) =>
+                                onUpdateSettings({
+                                  prayerNotificationSound: {
+                                    ...settings.prayerNotificationSound,
+                                    [prayerKey]: e.target.value as PrayerNotificationSoundId,
+                                  },
+                                })
+                              }
+                              className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                            >
+                              {ADHAN_SOUND_PRESETS.map((preset) => (
+                                <option key={preset.id} value={preset.id}>
+                                  {settings.language === 'ar' ? preset.labelAr : preset.labelEn}
+                                </option>
+                              ))}
                               <optgroup
                                 label={
                                   settings.language === 'ar'
-                                    ? 'ملفاتي الصوتية المحلية'
-                                    : 'My Local Audio Files'
+                                    ? `أصوات المؤذنين (${MUEZZINS.length} مؤذناً)`
+                                    : `Muezzin Voices (${MUEZZINS.length})`
                                 }
                               >
-                                {userTracks.map((t) => (
-                                  <option key={t.id} value={`user:${t.id}`}>
-                                    {t.title} ({t.category})
+                                {MUEZZINS.map((m) => (
+                                  <option key={m.id} value={`muezzin:${m.id}`}>
+                                    {settings.language === 'ar' ? m.nameAr : m.nameEn}
                                   </option>
                                 ))}
                               </optgroup>
-                            )}
-                          </select>
-                        </div>
+                              {userTracks.length > 0 && (
+                                <optgroup
+                                  label={
+                                    settings.language === 'ar'
+                                      ? 'ملفاتي الصوتية المحلية'
+                                      : 'My Local Audio Files'
+                                  }
+                                >
+                                  {userTracks.map((t) => (
+                                    <option key={t.id} value={`user:${t.id}`}>
+                                      {t.title} ({t.category})
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              )}
+                            </select>
+                          </div>
 
-                        <div className="xl:col-span-2">
-                          <select
-                            aria-label={`${labels.prayers[prayerKey]} iqamah delay`}
-                            value={iqamahDelay}
-                            disabled={!enabled || !settings.remindersEnabled}
-                            onChange={(e) =>
-                              onUpdateSettings({
-                                iqamahMinutes: {
-                                  ...settings.iqamahMinutes,
-                                  [prayerKey]: Number(e.target.value),
-                                },
-                              })
-                            }
-                            className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            {IQAMAH_DELAY_OPTIONS.map((mins) => (
-                              <option key={mins} value={mins}>
-                                {settings.language === 'ar'
-                                  ? `الإقامة: +${mins} د`
-                                  : `Iqamah: +${mins}m`}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="sm:col-span-2 xl:col-span-3 flex items-center gap-1.5">
-                          <select
-                            aria-label={`${labels.prayers[prayerKey]} iqamah sound`}
-                            value={iqamahSoundId}
-                            disabled={!enabled || !settings.remindersEnabled}
-                            onChange={(e) =>
-                              onUpdateSettings({
-                                prayerIqamahSound: {
-                                  ...settings.prayerIqamahSound,
-                                  [prayerKey]: e.target.value as PrayerNotificationSoundId,
-                                },
-                              })
-                            }
-                            className="flex-1 min-w-0 bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            {IQAMAH_SOUND_PRESETS.map((preset) => (
-                              <option key={preset.id} value={preset.id}>
-                                {settings.language === 'ar' ? preset.labelAr : preset.labelEn}
-                              </option>
-                            ))}
-                            <optgroup
-                              label={
-                                settings.language === 'ar'
-                                  ? `أصوات الإقامة (${IQAMAH_CALLERS.length})`
-                                  : `Iqamah Voices (${IQAMAH_CALLERS.length})`
+                          <div className="xl:col-span-2">
+                            <select
+                              aria-label={`${labels.prayers[prayerKey]} iqamah delay`}
+                              value={iqamahDelay}
+                              disabled={!enabled || !settings.remindersEnabled}
+                              onChange={(e) =>
+                                onUpdateSettings({
+                                  iqamahMinutes: {
+                                    ...settings.iqamahMinutes,
+                                    [prayerKey]: Number(e.target.value),
+                                  },
+                                })
                               }
+                              className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                             >
-                              {IQAMAH_CALLERS.map((caller) => (
-                                <option key={caller.id} value={`iqamah:${caller.id}`}>
-                                  {settings.language === 'ar' ? caller.nameAr : caller.nameEn}
+                              {IQAMAH_DELAY_OPTIONS.map((mins) => (
+                                <option key={mins} value={mins}>
+                                  {settings.language === 'ar'
+                                    ? `الإقامة: +${mins} د`
+                                    : `Iqamah: +${mins}m`}
                                 </option>
                               ))}
-                            </optgroup>
-                            <optgroup
-                              label={
-                                settings.language === 'ar'
-                                  ? `أصوات المؤذنين (${MUEZZINS.length} مؤذناً)`
-                                  : `Muezzin Voices (${MUEZZINS.length})`
+                            </select>
+                          </div>
+
+                          <div className="xl:col-span-4 min-w-0">
+                            <select
+                              aria-label={`${labels.prayers[prayerKey]} iqamah sound`}
+                              value={iqamahSoundId}
+                              disabled={!enabled || !settings.remindersEnabled}
+                              onChange={(e) =>
+                                onUpdateSettings({
+                                  prayerIqamahSound: {
+                                    ...settings.prayerIqamahSound,
+                                    [prayerKey]: e.target.value as PrayerNotificationSoundId,
+                                  },
+                                })
                               }
+                              className="w-full bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                             >
-                              {MUEZZINS.map((m) => (
-                                <option key={m.id} value={`muezzin:${m.id}`}>
-                                  {settings.language === 'ar' ? m.nameAr : m.nameEn}
+                              {IQAMAH_SOUND_PRESETS.map((preset) => (
+                                <option key={preset.id} value={preset.id}>
+                                  {settings.language === 'ar' ? preset.labelAr : preset.labelEn}
                                 </option>
                               ))}
-                            </optgroup>
-                            {userTracks.length > 0 && (
                               <optgroup
                                 label={
                                   settings.language === 'ar'
-                                    ? 'ملفاتي الصوتية المحلية'
-                                    : 'My Local Audio Files'
+                                    ? `أصوات الإقامة (${IQAMAH_CALLERS.length})`
+                                    : `Iqamah Voices (${IQAMAH_CALLERS.length})`
                                 }
                               >
-                                {userTracks.map((t) => (
-                                  <option key={t.id} value={`user:${t.id}`}>
-                                    {t.title} ({t.category})
+                                {IQAMAH_CALLERS.map((caller) => (
+                                  <option key={caller.id} value={`iqamah:${caller.id}`}>
+                                    {settings.language === 'ar' ? caller.nameAr : caller.nameEn}
                                   </option>
                                 ))}
                               </optgroup>
-                            )}
-                          </select>
-
-                          <button
-                            type="button"
-                            disabled={!enabled || !settings.remindersEnabled || soundId === 'silent'}
-                            onClick={() => onTestPrayerAlertSound(prayerKey, 'adhan')}
-                            title={settings.language === 'ar' ? 'تجربة الأذان' : 'Test Adhan'}
-                            className="px-2.5 py-1.5 rounded-lg border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-[11px] font-bold text-[#0D3B2E] dark:text-[#E5C364] disabled:opacity-45 cursor-pointer shrink-0"
-                          >
-                            {settings.language === 'ar' ? 'أذان' : 'Adhan'}
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={!enabled || !settings.remindersEnabled || iqamahSoundId === 'silent'}
-                            onClick={() => onTestPrayerAlertSound(prayerKey, 'iqamah')}
-                            title={settings.language === 'ar' ? 'تجربة الإقامة' : 'Test Iqamah'}
-                            className="px-2.5 py-1.5 rounded-lg border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-[11px] font-bold text-[#0D3B2E] dark:text-[#E5C364] disabled:opacity-45 cursor-pointer shrink-0"
-                          >
-                            {settings.language === 'ar' ? 'إقامة' : 'Iqamah'}
-                          </button>
+                              <optgroup
+                                label={
+                                  settings.language === 'ar'
+                                    ? `أصوات المؤذنين (${MUEZZINS.length} مؤذناً)`
+                                    : `Muezzin Voices (${MUEZZINS.length})`
+                                }
+                              >
+                                {MUEZZINS.map((m) => (
+                                  <option key={m.id} value={`muezzin:${m.id}`}>
+                                    {settings.language === 'ar' ? m.nameAr : m.nameEn}
+                                  </option>
+                                ))}
+                              </optgroup>
+                              {userTracks.length > 0 && (
+                                <optgroup
+                                  label={
+                                    settings.language === 'ar'
+                                      ? 'ملفاتي الصوتية المحلية'
+                                      : 'My Local Audio Files'
+                                  }
+                                >
+                                  {userTracks.map((t) => (
+                                    <option key={t.id} value={`user:${t.id}`}>
+                                      {t.title} ({t.category})
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              )}
+                            </select>
+                          </div>
                         </div>
                       </div>
                     );
@@ -784,9 +784,12 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
                       <button
                         key={bg.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => onUpdateSettings({backgroundId: bg.id})}
-                        className={`rounded-xl overflow-hidden border-2 transition-all cursor-pointer text-start ${
-                          active ? 'border-[#D4AF37] shadow-md' : 'border-transparent opacity-80 hover:opacity-100'
+                        className={`relative rounded-xl overflow-hidden border-2 transition-all cursor-pointer text-start ${
+                          active
+                            ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40 shadow-md opacity-100'
+                            : 'border-transparent opacity-80 hover:opacity-100'
                         }`}
                       >
                         <img
@@ -795,6 +798,14 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-16 object-cover"
                         />
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-1.5 end-1.5 w-5 h-5 rounded-full bg-[#D4AF37] text-[#0D3B2E] flex items-center justify-center shadow"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          </span>
+                        )}
                         <div className="p-1.5 bg-[#0D3B2E] text-[#FBF8F1] text-[11px] font-semibold truncate text-center">
                           {settings.language === 'ar' ? bg.labelAr : bg.labelEn}
                         </div>

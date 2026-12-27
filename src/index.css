@@ -264,7 +264,7 @@
   .adaptive-grid-prayer-settings {
     display: grid;
     gap: var(--card-gap);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   }
 
   .adaptive-grid-hadith {

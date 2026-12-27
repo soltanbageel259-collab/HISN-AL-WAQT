@@ -1,0 +1,264 @@
+/* ============================================================================
+ * HISN AL-WAQT — Multi-Device Responsive Stylesheet
+ * Complements src/index.css and src/styles/mobile.css with clean, isolated
+ * rules for Tablet (portrait & landscape), Square, Desktop, Ultrawide, and 4K TV.
+ * Each device class stays strictly scoped so changes never regress another class.
+ * ============================================================================ */
+
+/* --- Touch Auto-Hide Audio Dock & Single-Page Mushaf on TABLET / SQUARE --- */
+@media (min-width: 600px) and (max-width: 1099px),
+       (min-width: 600px) and (max-width: 1150px) and (min-aspect-ratio: 85/100) and (max-aspect-ratio: 122/100) {
+  .mobile-mushaf-shell {
+    height: 100dvh;
+    width: 100%;
+    max-width: 56rem;
+    margin-inline: auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+    gap: 0.4rem;
+  }
+
+  .mobile-mushaf-topbar {
+    min-height: 2.85rem;
+    padding-inline: 0.85rem;
+    padding-block: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-mushaf-bottombar {
+    min-height: 3rem;
+    padding-inline: 0.85rem;
+    padding-block: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-mushaf-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    perspective: 1700px;
+    perspective-origin: 50% 50%;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .mobile-mushaf-stage.is-zoomed {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    perspective: none;
+  }
+
+  .mobile-mushaf-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+
+  .mobile-mushaf-layer.is-zoomed-flow {
+    position: relative;
+    inset: auto;
+    min-height: 100%;
+    will-change: auto;
+  }
+
+  .mobile-mushaf-paper {
+    background-color: #fdf8ea;
+    box-shadow:
+      inset 0 0 0 2px rgba(184, 134, 45, 0.72),
+      inset 0 0 0 5px rgba(13, 59, 46, 0.08),
+      inset 0 0 0 7px rgba(212, 175, 55, 0.42),
+      0 14px 32px -18px rgba(7, 35, 27, 0.32);
+  }
+
+  .dark .mobile-mushaf-paper {
+    background-color: #08241c;
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 175, 55, 0.65),
+      inset 0 0 0 5px rgba(212, 175, 55, 0.14),
+      inset 0 0 0 7px rgba(212, 175, 55, 0.32),
+      0 14px 34px -18px rgba(0, 0, 0, 0.58);
+  }
+
+  .mobile-mushaf-paper-opening {
+    background-color: #fdf8ea;
+    box-shadow:
+      inset 0 0 0 2px rgba(184, 134, 45, 0.85),
+      inset 0 0 0 7px rgba(13, 59, 46, 0.12),
+      inset 0 0 0 10px rgba(212, 175, 55, 0.55),
+      0 16px 36px -18px rgba(7, 35, 27, 0.36);
+  }
+
+  .dark .mobile-mushaf-paper-opening {
+    background-color: #08241c;
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 175, 55, 0.78),
+      inset 0 0 0 7px rgba(212, 175, 55, 0.16),
+      inset 0 0 0 10px rgba(212, 175, 55, 0.42),
+      0 16px 38px -18px rgba(0, 0, 0, 0.64);
+  }
+
+  .mobile-mushaf-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 18px;
+    pointer-events: none;
+    background: linear-gradient(
+      to left,
+      rgba(13, 59, 46, 0.16) 0%,
+      rgba(184, 134, 45, 0.08) 45%,
+      transparent 100%
+    );
+    z-index: 4;
+  }
+
+  .mobile-mushaf-fold-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .mobile-mushaf-page-edge-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 28px;
+    pointer-events: none;
+    z-index: 6;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.18) 0%,
+      rgba(255, 250, 235, 0.24) 35%,
+      transparent 100%
+    );
+  }
+
+  /* Compact Auto-Hide Audio Dock on Tablet */
+  .mobile-audio-sheet {
+    bottom: calc(var(--mobile-nav-height) + var(--safe-bottom));
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    will-change: transform, opacity;
+  }
+
+  .mobile-audio-sheet.in-quran-view {
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-audio-sheet.is-hidden {
+    transform: translateY(115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mobile-audio-pill-restore {
+    bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + 0.75rem);
+    inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .mobile-audio-pill-restore.in-quran-view {
+    bottom: calc(3.8rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Tablet >= 1024px (e.g. iPad Pro 1024×1366 portrait & iPad 1024×768 landscape):
+ * Sidebar switches from bottom nav to side rail at lg (1024px), so anchor
+ * the compact auto-hide audio dock cleanly at the bottom edge without a phantom gap. */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .mobile-audio-sheet,
+  .mobile-audio-pill-restore {
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* --- Square Displays (e.g. 800×800) --- */
+@media (min-width: 600px) and (max-width: 1150px) and (min-aspect-ratio: 85/100) and (max-aspect-ratio: 122/100) {
+  .adaptive-dashboard-prayers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .adaptive-dashboard-prayers > .adaptive-next-prayer {
+    grid-column: 1 / -1;
+  }
+  .adaptive-grid-adhkar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Desktop & Laptop (>= 1024px) --- */
+@media (min-width: 1024px) {
+  .adaptive-main-shell {
+    padding-block-end: calc(var(--safe-bottom) + 1.75rem);
+  }
+
+  .adaptive-main-shell.has-desktop-audio-bar {
+    padding-block-end: calc(var(--safe-bottom) + 5rem);
+  }
+
+  /* Slim single-row desktop Mushaf spread fit with zero unnecessary vertical gap */
+  .desktop-mushaf-shell {
+    min-height: 100dvh;
+  }
+
+  .desktop-mushaf-spread {
+    align-items: stretch;
+  }
+}
+
+/* --- Ultrawide Displays (e.g. 2560×1080) --- */
+@media (min-width: 1600px) and (min-aspect-ratio: 205/100) {
+  .adaptive-main-shell > .adaptive-page {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+
+  .desktop-mushaf-shell .mushaf-spread-wrap {
+    max-width: 1580px;
+  }
+
+  .adaptive-grid-adhkar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- 4K & Large Smart TV Displays (>= 2400px) --- */
+@media (min-width: 2400px) {
+  :root {
+    --page-padding-inline: 3.5rem;
+    --page-padding-block: 2.25rem;
+    --section-gap: 2rem;
+    --card-gap: 1.5rem;
+  }
+
+  .adaptive-main-shell {
+    font-size: 1.15rem;
+  }
+
+  .adaptive-main-shell > .adaptive-page {
+    max-width: 2800px;
+    margin-inline: auto;
+  }
+
+  .desktop-mushaf-shell .mushaf-spread-wrap {
+    max-width: 2200px;
+  }
+}

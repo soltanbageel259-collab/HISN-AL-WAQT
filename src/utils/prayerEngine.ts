@@ -768,7 +768,7 @@ export function evaluateDuePrayerAlert(options: {
       const iqamahDelta = nowMs - iqamahTime.getTime();
       if (iqamahDelta >= 0 && iqamahDelta < triggerWindowMs) {
         const iqamahSound: PrayerNotificationSoundId =
-          prayerIqamahSound?.[entry.key] ?? 'default_iqamah';
+          prayerIqamahSound?.[entry.key] ?? 'iqamah:iqamah_hadrawi';
         if (iqamahSound !== 'silent') {
           const id = `${dateKey}:${entry.key}:iqamah:${iqamahDelay}`;
           if (!firedAlertIds.has(id)) {

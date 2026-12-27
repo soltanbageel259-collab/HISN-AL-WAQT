@@ -23,6 +23,7 @@ import {
 import type {AppSettings, DhikrCategory, DhikrItem, NameOfAllah} from '../types';
 import type {UILabels} from '../utils/i18n';
 import {extractHisnChapters} from '../utils/islamicDatasets';
+import {prefetchAudioUrls} from '../utils/adhkarAudioEngine';
 
 let cachedNamesOfAllah: NameOfAllah[] | null = null;
 
@@ -44,6 +45,7 @@ interface AdhkarViewProps {
   onDeleteUserDhikr: (id: string) => void;
   onToggleDhikrReminder: (id: string) => void;
   onPlayReminderNow: () => void;
+  isMobile?: boolean;
 }
 
 export const AdhkarView: React.FC<AdhkarViewProps> = ({
@@ -64,6 +66,7 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
   onDeleteUserDhikr,
   onToggleDhikrReminder,
   onPlayReminderNow,
+  isMobile = false,
 }) => {
   const [viewMode, setViewMode] = useState<'adhkar' | 'names'>('adhkar');
   const [selectedCategory, setSelectedCategory] = useState<
@@ -168,6 +171,18 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
     [filtered]
   );
 
+  // Silently warm cache for the first 3 playable Adhkar when entering/filtering so first tap starts fast
+  useEffect(() => {
+    if (viewMode !== 'adhkar') return;
+    const urls = audioPlayableFiltered
+      .slice(0, 3)
+      .map((item) => item.audioUrl)
+      .filter((u): u is string => Boolean(u));
+    if (urls.length > 0) {
+      prefetchAudioUrls(urls);
+    }
+  }, [viewMode, audioPlayableFiltered]);
+
   const activeSequentialItem = useMemo(
     () =>
       activeSequentialDhikrId
@@ -208,7 +223,11 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
 
   return (
     <div className="adaptive-page">
-      <div className="rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30 p-4 sm:p-5 space-y-4">
+      <div
+        className={`rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30 space-y-4 ${
+          isMobile ? 'p-3.5' : 'p-4 sm:p-5'
+        }`}
+      >
         {/* Top Header + Adhkar / 99 Names Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -478,7 +497,13 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div
+              className={
+                isMobile
+                  ? 'flex flex-nowrap overflow-x-auto gap-1.5 pb-1 -mx-0.5 px-0.5 no-scrollbar'
+                  : 'flex flex-wrap gap-1.5'
+              }
+            >
               {categories.map((cat) => {
                 const active = selectedChapterId === 'all' && selectedCategory === cat.id;
                 return (
@@ -489,7 +514,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                       setSelectedChapterId('all');
                       setSelectedCategory(cat.id);
                     }}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isMobile ? 'px-3.5 py-2.5 min-h-[40px]' : 'px-3.5 py-2'
+                    } ${
                       active
                         ? 'bg-[#0D3B2E] text-[#E5C364]'
                         : 'bg-white dark:bg-[#08241C] border border-[#D4AF37]/25 text-[#0D3B2E] dark:text-[#FBF8F1] hover:border-[#D4AF37]'
@@ -521,26 +548,34 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
 
       {/* Active Sequential Continuous Queue Bar */}
       {viewMode === 'adhkar' && activeSequentialItem && sequentialPosition && (
-        <div className="rounded-2xl bg-[#0D3B2E] text-[#FBF8F1] border border-[#D4AF37]/50 p-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="px-3 py-1 rounded-xl bg-[#D4AF37] text-[#0D3B2E] text-xs font-bold font-clock shrink-0">
+        <div
+          className={`rounded-2xl bg-[#0D3B2E] text-[#FBF8F1] border border-[#D4AF37]/50 flex flex-wrap items-center justify-between gap-2.5 shadow-md ${
+            isMobile ? 'p-3' : 'p-4 gap-3'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="px-2.5 py-1 rounded-xl bg-[#D4AF37] text-[#0D3B2E] text-xs font-bold font-clock shrink-0">
               {sequentialPosition.index + 1} / {sequentialPosition.total}
             </span>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[#E5C364]">
+              <div className="text-xs font-bold text-[#E5C364] truncate">
                 {settings.language === 'ar'
-                  ? 'قراءة الأذكار متواصلة بالدور (ينتقل تلقائياً للذكر التالي)'
+                  ? isMobile
+                    ? 'قراءة متواصلة بالدور'
+                    : 'قراءة الأذكار متواصلة بالدور (ينتقل تلقائياً للذكر التالي)'
                   : 'Continuous Sequential Adhkar Recitation'}
               </div>
               <div className="text-xs text-white/85 truncate">{activeSequentialItem.arabic}</div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className={`flex items-center gap-1.5 shrink-0 ${isMobile ? 'w-full justify-between' : 'gap-2'}`}>
             <button
               type="button"
               onClick={() => onStepSequential(-1)}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center gap-1 cursor-pointer"
+              className={`rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center justify-center gap-1 cursor-pointer ${
+                isMobile ? 'flex-1 min-h-[42px] px-2.5' : 'px-3 py-1.5'
+              }`}
             >
               <ChevronRight className="w-3.5 h-3.5" />
               <span>{settings.language === 'ar' ? 'السابق' : 'Prev'}</span>
@@ -548,7 +583,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
             <button
               type="button"
               onClick={() => onStepSequential(1)}
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center gap-1 cursor-pointer"
+              className={`rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-[#E5C364] flex items-center justify-center gap-1 cursor-pointer ${
+                isMobile ? 'flex-1 min-h-[42px] px-2.5' : 'px-3 py-1.5'
+              }`}
             >
               <span>{settings.language === 'ar' ? 'التالي' : 'Next'}</span>
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -556,7 +593,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
             <button
               type="button"
               onClick={onStopSequential}
-              className="px-3 py-1.5 rounded-lg bg-rose-600/85 hover:bg-rose-600 text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
+              className={`rounded-lg bg-rose-600/85 hover:bg-rose-600 text-xs font-bold text-white flex items-center justify-center gap-1 cursor-pointer ${
+                isMobile ? 'flex-1 min-h-[42px] px-2.5' : 'px-3 py-1.5'
+              }`}
             >
               <Square className="w-3 h-3" />
               <span>{settings.language === 'ar' ? 'إيقاف' : 'Stop'}</span>
@@ -590,15 +629,17 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                     ref={(el) => {
                       cardRefs.current[item.id] = el;
                     }}
-                    className={`rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition-all min-w-0 ${
+                    className={`rounded-2xl flex flex-col justify-between shadow-sm transition-all min-w-0 ${
+                      isMobile ? 'p-3.5 gap-3' : 'p-5 gap-4'
+                    } ${
                       isActiveInQueue
                         ? 'bg-[#F2E9D2] dark:bg-[#144B3B] border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/30'
                         : 'bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30'
                     }`}
                   >
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2 text-xs text-[#0D3B2E]/75 dark:text-[#E5C364]/90">
-                        <span>
+                      <div className="flex items-start justify-between gap-2 text-xs text-[#0D3B2E]/75 dark:text-[#E5C364]/90">
+                        <span className="leading-relaxed">
                           {item.source} · {item.authenticity}
                           {item.repeatHint ? ` · ${item.repeatHint}` : ''}
                         </span>
@@ -608,7 +649,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                               type="button"
                               onClick={() => onDeleteUserDhikr(item.id)}
                               aria-label={`Delete ${item.id}`}
-                              className="p-2 rounded-lg hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-pointer"
+                              className={`rounded-lg hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-pointer flex items-center justify-center ${
+                                isMobile ? 'min-w-[42px] min-h-[42px] p-2' : 'p-2'
+                              }`}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -617,7 +660,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                             type="button"
                             onClick={() => onToggleFavorite(item.id)}
                             aria-label={`Favorite ${item.id}`}
-                            className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                            className={`rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer flex items-center justify-center ${
+                              isMobile ? 'min-w-[42px] min-h-[42px] p-2' : 'p-2'
+                            }`}
                           >
                             <Star
                               className={`w-4 h-4 ${
@@ -633,7 +678,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                       <p
                         dir="rtl"
                         style={{fontSize: `${settings.adhkarFontSize}px`}}
-                        className="font-adhkar text-[#0D3B2E] dark:text-[#FBF8F1] leading-[1.95]"
+                        className={`font-adhkar text-[#0D3B2E] dark:text-[#FBF8F1] ${
+                          isMobile ? 'leading-[2.05]' : 'leading-[1.95]'
+                        }`}
                       >
                         {item.arabic}
                       </p>
@@ -653,7 +700,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                         type="button"
                         onClick={() => onToggleDhikrReminder(item.id)}
                         aria-pressed={isReminderActive}
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        className={`rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                          isMobile ? 'min-h-[42px] px-3 py-2' : 'px-3 py-2'
+                        } ${
                           isReminderActive
                             ? 'bg-[#D4AF37]/25 border-[#D4AF37] text-[#0D3B2E] dark:text-[#E5C364]'
                             : 'border-[#D4AF37]/30 text-[#0D3B2E]/75 dark:text-[#FBF8F1]/80 hover:border-[#D4AF37]'
@@ -667,7 +716,9 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                         <span>
                           {isReminderActive
                             ? settings.language === 'ar'
-                              ? 'مفعّل بالتذكير الصوتي'
+                              ? isMobile
+                                ? 'مفعّل'
+                                : 'مفعّل بالتذكير الصوتي'
                               : 'Voice Reminder On'
                             : settings.language === 'ar'
                             ? 'تذكير صوتي'
@@ -690,18 +741,26 @@ export const AdhkarView: React.FC<AdhkarViewProps> = ({
                                 ? 'ابدأ القراءة المتواصلة من هنا'
                                 : 'Start continuous reading from here'
                             }
-                            className="px-3 py-2 rounded-xl border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#E5C364] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            className={`rounded-xl border border-[#D4AF37]/40 bg-white dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#E5C364] hover:bg-[#EFE7D4] dark:hover:bg-[#134E3D] text-xs font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                              isMobile ? 'min-h-[42px] px-3 py-2' : 'px-3 py-2'
+                            }`}
                           >
                             <Play className="w-3.5 h-3.5" />
                             <span>
-                              {settings.language === 'ar' ? 'بالدور من هنا' : 'Queue Here'}
+                              {settings.language === 'ar'
+                                ? isMobile
+                                  ? 'بالدور'
+                                  : 'بالدور من هنا'
+                                : 'Queue Here'}
                             </span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => onPlayDhikr(item)}
-                            className="px-4 py-2 rounded-xl bg-[#0D3B2E] text-[#E5C364] hover:bg-[#134E3D] text-xs font-bold flex items-center gap-2 cursor-pointer"
+                            className={`rounded-xl bg-[#0D3B2E] text-[#E5C364] hover:bg-[#134E3D] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${
+                              isMobile ? 'min-h-[42px] px-4 py-2' : 'px-4 py-2'
+                            }`}
                           >
                             <Volume2 className="w-4 h-4" />
                             <span>{labels.listen}</span>

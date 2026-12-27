@@ -174,10 +174,10 @@ test('evaluateDuePrayerAlert fires per-prayer advance and adhan alerts with cust
     ...baseArgs,
     iqamahMinutes: {fajr: 20, dhuhr: 15, asr: 15, maghrib: 10, isha: 15},
     prayerIqamahSound: {
-      fajr: 'default_iqamah',
-      dhuhr: 'default_iqamah',
+      fajr: 'iqamah:iqamah_hadrawi',
+      dhuhr: 'iqamah:iqamah_hadrawi',
       asr: 'madinah_takbeer',
-      maghrib: 'default_iqamah',
+      maghrib: 'iqamah:iqamah_hadrawi',
       isha: 'silent',
     },
     now: new Date('2026-12-15T15:35:10+03:00'), // 15 min after Asr (15:20)
@@ -192,10 +192,10 @@ test('evaluateDuePrayerAlert fires per-prayer advance and adhan alerts with cust
     ...baseArgs,
     iqamahMinutes: {fajr: 20, dhuhr: 15, asr: 15, maghrib: 10, isha: 15},
     prayerIqamahSound: {
-      fajr: 'default_iqamah',
-      dhuhr: 'default_iqamah',
+      fajr: 'iqamah:iqamah_hadrawi',
+      dhuhr: 'iqamah:iqamah_hadrawi',
       asr: 'madinah_takbeer',
-      maghrib: 'default_iqamah',
+      maghrib: 'iqamah:iqamah_hadrawi',
       isha: 'silent',
     },
     now: new Date('2026-12-15T19:25:10+03:00'), // 15 min after Isha (19:10)

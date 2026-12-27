@@ -21,7 +21,6 @@ import {TasbeehAudioView} from './components/TasbeehAudioView';
 import {TVDisplayView} from './components/TVDisplayView';
 import {AUTHENTIC_ADHKAR} from './data/adhkarData';
 import {
-  IQAMAH_AUDIO_URL,
   IQAMAH_CALLERS,
   ISTIGHFAR_SALAWAT_AUDIO_URL,
   MUEZZINS,
@@ -46,6 +45,12 @@ import type {
   UserAudioTrack,
 } from './types';
 import {
+  markAudioPlaybackStarted,
+  markAudioPlayRequested,
+  prefetchAudioUrls,
+  resolveFastAudioUrl,
+} from './utils/adhkarAudioEngine';
+import {
   getAyahRecitationAudioUrl,
   getPresetAudioUrl,
   normalizeNotificationSoundId,
@@ -53,6 +58,7 @@ import {
   stopAudioClip,
 } from './utils/audioSynth';
 import {getLabels, getLanguageMeta} from './utils/i18n';
+import {getAppBackground} from './utils/backgrounds';
 import {mapHisnJsonToDhikrItems, mergeFullAdhkarCatalog} from './utils/islamicDatasets';
 import {
   deleteUserAudioTrack,
@@ -61,6 +67,7 @@ import {
   saveUserAudioTrack,
 } from './utils/offlineDb';
 import {ensureSurahNamesFontLoaded, loadQpcPageFont} from './utils/qpcMushaf';
+import {useDeviceLayout} from './utils/useDeviceLayout';
 import {
   buildAutoDetectedLocation,
   calculatePrayerSchedule,
@@ -101,11 +108,11 @@ const DEFAULT_SETTINGS: AppSettings = {
     isha: 'default_muezzin',
   },
   prayerIqamahSound: {
-    fajr: 'default_iqamah',
-    dhuhr: 'default_iqamah',
-    asr: 'default_iqamah',
-    maghrib: 'default_iqamah',
-    isha: 'default_iqamah',
+    fajr: 'iqamah:iqamah_hadrawi',
+    dhuhr: 'iqamah:iqamah_hadrawi',
+    asr: 'iqamah:iqamah_hadrawi',
+    maghrib: 'iqamah:iqamah_hadrawi',
+    isha: 'iqamah:iqamah_hadrawi',
   },
   reminderDhikrIds: ['morning-1', 'general-6'],
   morningEveningReminder: true,
@@ -172,7 +179,7 @@ function mergeAppSettings(base: AppSettings, partial: Partial<AppSettings>): App
   const normalizePrayerSounds = (
     raw: Partial<Record<PrayerName, PrayerNotificationSoundId>> | undefined,
     defaults: Record<PrayerName, PrayerNotificationSoundId>,
-    fallback: 'default_muezzin' | 'default_iqamah'
+    fallback: PrayerNotificationSoundId
   ): Record<PrayerName, PrayerNotificationSoundId> => {
     const out = {...defaults};
     (Object.keys(out) as PrayerName[]).forEach((p) => {
@@ -182,9 +189,15 @@ function mergeAppSettings(base: AppSettings, partial: Partial<AppSettings>): App
     return out;
   };
 
+  const safeSelectedIqamahId =
+    partial.selectedIqamahId && partial.selectedIqamahId !== 'iqamah_haramain'
+      ? partial.selectedIqamahId
+      : base.selectedIqamahId;
+
   return {
     ...base,
     ...partial,
+    selectedIqamahId: safeSelectedIqamahId,
     location: safeLocation,
     method: safeMethod,
     prayerAdhanEnabled: {
@@ -203,7 +216,7 @@ function mergeAppSettings(base: AppSettings, partial: Partial<AppSettings>): App
     prayerIqamahSound: normalizePrayerSounds(
       partial.prayerIqamahSound,
       base.prayerIqamahSound,
-      'default_iqamah'
+      'iqamah:iqamah_hadrawi'
     ),
     reminderDhikrIds: Array.isArray(partial.reminderDhikrIds)
       ? partial.reminderDhikrIds
@@ -278,6 +291,23 @@ export default function App() {
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
 
+  const {
+    isMobile,
+    isMobileLandscape,
+    isTablet,
+    useSinglePageMushaf,
+    canShowSpread,
+    useAutoHideAudio,
+    prefersReducedMotion,
+  } = useDeviceLayout();
+  const [mobileAudioVisible, setMobileAudioVisible] = useState(true);
+  const mobileAudioHoldRef = useRef(false);
+  const mobileAudioHideTimerRef = useRef<number | null>(null);
+  const playbackRequestIdRef = useRef(0);
+  const lastRequestedAudioRef = useRef<{state: AudioPlaybackState; startAtSec?: number} | null>(
+    null
+  );
+
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const quranStepVerseRef = useRef<((delta: 1 | -1) => void) | null>(null);
@@ -296,6 +326,67 @@ export default function App() {
   };
   const firedAlertsRef = useRef<Set<string>>(new Set());
   const reminderCycleRef = useRef<number>(0);
+
+  const clearMobileAudioTimer = useCallback(() => {
+    if (mobileAudioHideTimerRef.current !== null) {
+      window.clearTimeout(mobileAudioHideTimerRef.current);
+      mobileAudioHideTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleMobileAudioAutoHide = useCallback(() => {
+    clearMobileAudioTimer();
+    if (!useAutoHideAudio || prefersReducedMotion || mobileAudioHoldRef.current) return;
+    mobileAudioHideTimerRef.current = window.setTimeout(() => {
+      if (!mobileAudioHoldRef.current) {
+        setMobileAudioVisible(false);
+      }
+    }, 4000);
+  }, [clearMobileAudioTimer, useAutoHideAudio, prefersReducedMotion]);
+
+  const handleRevealMobileAudio = useCallback(() => {
+    setMobileAudioVisible(true);
+    scheduleMobileAudioAutoHide();
+  }, [scheduleMobileAudioAutoHide]);
+
+  const handleMobileAudioHoldChange = useCallback(
+    (holding: boolean) => {
+      mobileAudioHoldRef.current = holding;
+      if (holding) {
+        clearMobileAudioTimer();
+      } else {
+        scheduleMobileAudioAutoHide();
+      }
+    },
+    [clearMobileAudioTimer, scheduleMobileAudioAutoHide]
+  );
+
+  // Clean up timer and keep visible when paused or on error/loading or reduced motion
+  useEffect(() => {
+    if (!audioState) {
+      clearMobileAudioTimer();
+      setMobileAudioVisible(true);
+      return;
+    }
+    if (!useAutoHideAudio || prefersReducedMotion || !audioState.isPlaying || audioState.error) {
+      clearMobileAudioTimer();
+      setMobileAudioVisible(true);
+      return;
+    }
+    if (mobileAudioVisible) {
+      scheduleMobileAudioAutoHide();
+    }
+    return () => clearMobileAudioTimer();
+  }, [
+    audioState?.id,
+    audioState?.isPlaying,
+    audioState?.error,
+    useAutoHideAudio,
+    prefersReducedMotion,
+    mobileAudioVisible,
+    clearMobileAudioTimer,
+    scheduleMobileAudioAutoHide,
+  ]);
 
   // Sync language direction, lang attribute, and dark mode class
   const langMeta = getLanguageMeta(settings.language);
@@ -413,15 +504,30 @@ export default function App() {
       }
       setAudioState((prev) => (prev ? {...prev, isPlaying: false, currentTime: 0} : null));
     };
+    const onPlaying = () => {
+      markAudioPlaybackStarted();
+      setAudioState((prev) => (prev ? {...prev, isLoading: false, error: undefined, isPlaying: true} : null));
+    };
+    const onWaiting = () => {
+      setAudioState((prev) => (prev && prev.isPlaying ? {...prev, isLoading: true} : prev));
+    };
+    const onCanPlay = () => {
+      applyPendingSeek();
+      setAudioState((prev) => (prev && prev.isLoading ? {...prev, isLoading: false} : prev));
+    };
     el.addEventListener('loadedmetadata', syncDuration);
-    el.addEventListener('canplay', applyPendingSeek);
+    el.addEventListener('canplay', onCanPlay);
+    el.addEventListener('playing', onPlaying);
+    el.addEventListener('waiting', onWaiting);
     el.addEventListener('durationchange', syncDuration);
     el.addEventListener('timeupdate', syncDuration);
     el.addEventListener('ended', onEnded);
     return () => {
       el.pause();
       el.removeEventListener('loadedmetadata', syncDuration);
-      el.removeEventListener('canplay', applyPendingSeek);
+      el.removeEventListener('canplay', onCanPlay);
+      el.removeEventListener('playing', onPlaying);
+      el.removeEventListener('waiting', onWaiting);
       el.removeEventListener('durationchange', syncDuration);
       el.removeEventListener('timeupdate', syncDuration);
       el.removeEventListener('ended', onEnded);
@@ -469,50 +575,119 @@ export default function App() {
         return;
       }
 
+      const reqId = ++playbackRequestIdRef.current;
+      lastRequestedAudioRef.current = {state: nextState, startAtSec};
+      markAudioPlayRequested(nextState.src);
+      setMobileAudioVisible(true);
+
       const handlePlaybackFailure = () => {
-        setAudioState((cur) => (cur?.id === nextState.id ? {...cur, isPlaying: false} : cur));
-        showToast(
-          settings.language === 'ar'
-            ? 'تعذّر تشغيل التسجيل الصوتي؛ تأكد من الاتصال أو حفظ الملف محلياً.'
-            : 'Unable to play audio recording; check connection or cache offline.'
+        if (playbackRequestIdRef.current !== reqId) return;
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        const errMsg = offline
+          ? settings.language === 'ar'
+            ? 'لا يوجد اتصال بالإنترنت وهذا الملف غير محفوظ محلياً.'
+            : 'Offline — this audio file is not cached locally.'
+          : settings.language === 'ar'
+          ? 'تعذّر تشغيل الصوت؛ تحقق من الاتصال وأعد المحاولة.'
+          : 'Unable to play audio; check connection and retry.';
+        setAudioState((cur) =>
+          cur?.id === nextState.id ? {...cur, isPlaying: false, isLoading: false, error: errMsg} : cur
         );
+        showToast(errMsg);
       };
-
-      const isSameSource =
-        el.src === nextState.src ||
-        (nextState.src.startsWith('/') && el.src.endsWith(nextState.src));
-
-      el.volume = nextState.muted ? 0 : nextState.volume;
-      el.playbackRate = nextState.playbackRate;
-      el.loop = nextState.loop;
-      el.onerror = handlePlaybackFailure;
 
       const seekTarget = startAtSec !== undefined && startAtSec > 0 ? startAtSec : null;
 
-      if (isSameSource && el.readyState >= 1) {
-        pendingSeekRef.current = null;
-        el.currentTime = seekTarget ?? 0;
-        if (el.paused) {
-          el.play().catch(handlePlaybackFailure);
+      // Show immediate responsive state while resolving cache or streaming
+      setAudioState({
+        ...nextState,
+        isLoading: !nextState.isOfflineCached,
+        error: undefined,
+      });
+
+      const playResolvedSrc = (playableUrl: string, cachedFlag: boolean) => {
+        if (playbackRequestIdRef.current !== reqId) return;
+
+        const isSameSource =
+          el.src === playableUrl ||
+          (playableUrl.startsWith('/') && el.src.endsWith(playableUrl));
+
+        el.volume = nextState.muted ? 0 : nextState.volume;
+        el.playbackRate = nextState.playbackRate;
+        el.loop = nextState.loop;
+        el.onerror = handlePlaybackFailure;
+
+        if (isSameSource && el.readyState >= 1) {
+          pendingSeekRef.current = null;
+          el.currentTime = seekTarget ?? 0;
+          if (el.paused) {
+            el.play().catch(handlePlaybackFailure);
+          } else {
+            markAudioPlaybackStarted();
+          }
+          setAudioState({
+            ...nextState,
+            isOfflineCached: cachedFlag || nextState.isOfflineCached,
+            isLoading: false,
+            error: undefined,
+            currentTime: seekTarget ?? 0,
+            duration:
+              Number.isFinite(el.duration) && el.duration > 0 ? el.duration : nextState.duration,
+          });
+          return;
         }
+
+        el.pause();
+        pendingSeekRef.current = seekTarget;
+        el.src = playableUrl;
+        el.preload = 'auto';
+        el.play().catch(handlePlaybackFailure);
         setAudioState({
           ...nextState,
-          currentTime: seekTarget ?? 0,
-          duration: Number.isFinite(el.duration) && el.duration > 0 ? el.duration : nextState.duration,
+          isOfflineCached: cachedFlag || nextState.isOfflineCached,
+          isLoading: !cachedFlag && !nextState.isOfflineCached,
+          error: undefined,
         });
-        return;
-      }
+      };
 
-      el.pause();
-      pendingSeekRef.current = seekTarget;
-      el.src = nextState.src;
-      el.load();
-      el.play().catch(handlePlaybackFailure);
-      setAudioState(nextState);
+      // Use instant fast cache lookup for adhkar/tasbeeh/external audio without blocking on network
+      if (nextState.category === 'adhkar' || nextState.category === 'tasbeeh') {
+        void resolveFastAudioUrl(nextState.src, {warmInBackground: true}).then(
+          ({playableUrl, isCached}) => {
+            playResolvedSrc(playableUrl, isCached);
+          }
+        );
+      } else {
+        playResolvedSrc(nextState.src, nextState.isOfflineCached);
+      }
     },
     [settings.language, showToast]
   );
   startTrackPlaybackRef.current = startTrackPlayback;
+
+  const handleRetryGlobalAudio = useCallback(() => {
+    const last = lastRequestedAudioRef.current;
+    if (last) {
+      startTrackPlayback(last.state, last.startAtSec);
+    }
+  }, [startTrackPlayback]);
+
+  // Background prefetch next 2 items whenever sequential queue advances
+  useEffect(() => {
+    if (!sequentialQueue || sequentialQueue.items.length === 0) return;
+    const upcoming: string[] = [];
+    for (let step = 1; step <= 2; step++) {
+      const idx = sequentialQueue.index + step;
+      if (idx < sequentialQueue.items.length) {
+        upcoming.push(sequentialQueue.items[idx].audioUrl);
+      } else if (sequentialQueue.loop && sequentialQueue.items.length > 0) {
+        upcoming.push(sequentialQueue.items[idx % sequentialQueue.items.length].audioUrl);
+      }
+    }
+    if (upcoming.length > 0) {
+      prefetchAudioUrls(upcoming, 2);
+    }
+  }, [sequentialQueue]);
 
   const playIstighfarSalawatVoice = useCallback(() => {
     const label =
@@ -1217,7 +1392,7 @@ export default function App() {
 
       const normalizedSound = normalizeNotificationSoundId(
         soundId,
-        kind === 'iqamah' ? 'default_iqamah' : 'default_muezzin'
+        kind === 'iqamah' ? 'iqamah:iqamah_hadrawi' : 'default_muezzin'
       );
       if (normalizedSound === 'silent') return;
 
@@ -1241,28 +1416,6 @@ export default function App() {
         } else {
           handlePreviewMuezzin(selectedMuezzin);
         }
-        return;
-      }
-
-      if (normalizedSound === 'default_iqamah') {
-        startTrackPlayback({
-          id: `iqamah-${prayer}`,
-          title:
-            settings.language === 'ar'
-              ? `إقامة صلاة ${prayerLabel} · ${selectedIqamah.nameAr}`
-              : `${prayerLabel} Iqamah · ${selectedIqamah.nameEn}`,
-          subtitle: message,
-          category: 'adhan',
-          src: selectedIqamah.audioUrl || IQAMAH_AUDIO_URL,
-          isPlaying: true,
-          currentTime: 0,
-          duration: 0,
-          volume: audioState?.volume ?? 0.85,
-          muted: audioState?.muted ?? false,
-          playbackRate: 1,
-          loop: false,
-          isOfflineCached: true,
-        });
         return;
       }
 
@@ -1304,7 +1457,7 @@ export default function App() {
   const handleTestPrayerAlertSound = useCallback(
     (prayer: PrayerName, kind: 'advance' | 'adhan' | 'iqamah' = 'adhan') => {
       if (kind === 'iqamah') {
-        const iqamahSoundId = settings.prayerIqamahSound?.[prayer] ?? 'default_iqamah';
+        const iqamahSoundId = settings.prayerIqamahSound?.[prayer] ?? 'iqamah:iqamah_hadrawi';
         void playPrayerAlertSound(prayer, iqamahSoundId, 'iqamah', 0);
         return;
       }
@@ -1374,7 +1527,7 @@ export default function App() {
           changed = true;
         }
         if (nextIqamahSounds[p] === targetSound) {
-          nextIqamahSounds[p] = 'default_iqamah';
+          nextIqamahSounds[p] = 'iqamah:iqamah_hadrawi';
           changed = true;
         }
       });
@@ -1509,9 +1662,28 @@ export default function App() {
   }, []);
 
   const isArabicLayout = langMeta.dir === 'rtl';
+  const activeBackground = getAppBackground(settings.backgroundId);
 
   return (
-    <div className="min-h-dvh flex flex-col lg:flex-row bg-[#F4EFE3] dark:bg-[#071E17] text-[#102A22] dark:text-[#F5F1E6] islamic-lattice-bg transition-colors">
+    <div className="relative min-h-dvh flex flex-col lg:flex-row bg-[#F4EFE3] dark:bg-[#071E17] text-[#102A22] dark:text-[#F5F1E6] islamic-lattice-bg transition-colors">
+      {/* Live Islamic Wallpaper Layer (updates immediately when user picks from gallery) */}
+      {activeTab !== 'quran' && activeTab !== 'tv' && (
+        <div
+          aria-hidden="true"
+          data-testid="app-wallpaper-layer"
+          data-background-id={activeBackground.id}
+          className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+        >
+          <img
+            src={activeBackground.img}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center opacity-[0.18] dark:opacity-[0.26] transition-opacity duration-500"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#F4EFE3]/70 via-[#F4EFE3]/75 to-[#F4EFE3]/90 dark:from-[#071E17]/65 dark:via-[#071E17]/72 dark:to-[#071E17]/90" />
+        </div>
+      )}
+
       {/* Unified Sidebar + Mobile Bottom Tab Bar (hidden in full-screen Quran & TV modes) */}
       {activeTab !== 'quran' && activeTab !== 'tv' && (
         <Sidebar activeTab={activeTab} onSelectTab={(tab) => handleNavigate(tab)} labels={labels} />
@@ -1519,7 +1691,7 @@ export default function App() {
 
       {/* Mobile Compact Header (< 60px + safe-area top) */}
       {activeTab !== 'quran' && activeTab !== 'tv' && (
-      <header className="lg:hidden sticky top-0 z-30 bg-[#0D3B2E] text-[#FBF8F1] border-b border-[#D4AF37]/30 adaptive-safe-header min-h-14 flex items-center justify-between gap-1.5">
+      <header className="lg:hidden sticky top-0 z-30 bg-[#0D3B2E] text-[#FBF8F1] border-b border-[#D4AF37]/30 mobile-top-header flex items-center justify-between gap-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <img
             src="/src/assets/images/hisn_brand_emblem_1797345412491.jpg"
@@ -1587,8 +1759,14 @@ export default function App() {
       <main
         className={
           activeTab === 'quran'
-            ? 'flex-1 min-w-0 w-full p-0'
-            : 'flex-1 adaptive-main-shell'
+            ? 'relative z-10 flex-1 min-w-0 w-full p-0'
+            : `relative z-10 flex-1 adaptive-main-shell${
+                useAutoHideAudio && audioState && mobileAudioVisible
+                  ? ' has-mobile-audio-bar'
+                  : !useAutoHideAudio && audioState
+                  ? ' has-desktop-audio-bar'
+                  : ''
+              }`
         }
       >
         {activeTab === 'dashboard' && (
@@ -1651,6 +1829,12 @@ export default function App() {
             onPlayCardAudio={(url, title, fallbackText) =>
               handlePlayAuthenticAudio(url, title, fallbackText.slice(0, 60))
             }
+            isMobile={isMobile}
+            isMobileLandscape={isMobileLandscape}
+            isTablet={isTablet}
+            useSinglePageMushaf={useSinglePageMushaf}
+            canShowSpread={canShowSpread}
+            onRevealMobileAudio={useAutoHideAudio ? handleRevealMobileAudio : undefined}
           />
         )}
 
@@ -1685,6 +1869,7 @@ export default function App() {
             onDeleteUserDhikr={handleDeleteUserDhikr}
             onToggleDhikrReminder={handleToggleDhikrReminder}
             onPlayReminderNow={playSelectedDhikrReminder}
+            isMobile={isMobile}
           />
         )}
 
@@ -1838,12 +2023,26 @@ export default function App() {
           }
           onPlayTasbeehPhrase={handlePlayTasbeehPhrase}
           onPreviewMuezzin={() => handlePreviewMuezzin(selectedMuezzin)}
+          isMobile={isMobile}
+          isMobileLandscape={isMobileLandscape}
         />
       )}
 
       {/* Persistent Global Audio Player Bar */}
       <GlobalAudioBar
         audio={audioState}
+        isMobile={useAutoHideAudio}
+        isArabic={settings.language === 'ar'}
+        isInQuranView={activeTab === 'quran'}
+        mobileVisible={mobileAudioVisible}
+        onMobileReveal={handleRevealMobileAudio}
+        onMobileHide={() => {
+          clearMobileAudioTimer();
+          setMobileAudioVisible(false);
+        }}
+        onMobileInteract={() => scheduleMobileAudioAutoHide()}
+        onMobileHoldChange={handleMobileAudioHoldChange}
+        onRetry={handleRetryGlobalAudio}
         onTogglePlay={handleToggleGlobalPlay}
         onStop={handleStopGlobalAudio}
         onSeek={handleSeekGlobalAudio}

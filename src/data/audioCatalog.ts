@@ -13,7 +13,6 @@ export interface NotificationSoundPreset {
   labelEn: string;
 }
 
-export const IQAMAH_AUDIO_URL = '/audio/alerts/iqamah.mp3';
 export const ISTIGHFAR_SALAWAT_AUDIO_URL = '/audio/alerts/istighfar_salawat.mp3';
 
 export const ADHAN_SOUND_PRESETS: NotificationSoundPreset[] = [
@@ -41,11 +40,6 @@ export const ADHAN_SOUND_PRESETS: NotificationSoundPreset[] = [
 
 export const IQAMAH_SOUND_PRESETS: NotificationSoundPreset[] = [
   {
-    id: 'default_iqamah',
-    labelAr: 'نداء الإقامة المختار',
-    labelEn: 'Selected Iqamah Caller',
-  },
-  {
     id: 'default_muezzin',
     labelAr: 'المؤذن الافتراضي المختار',
     labelEn: 'Default Selected Muezzin',
@@ -72,11 +66,6 @@ export const NOTIFICATION_SOUND_PRESETS: NotificationSoundPreset[] = [
     id: 'default_muezzin',
     labelAr: 'المؤذن الافتراضي المختار',
     labelEn: 'Default Selected Muezzin',
-  },
-  {
-    id: 'default_iqamah',
-    labelAr: 'نداء الإقامة المختار',
-    labelEn: 'Selected Iqamah Caller',
   },
   {
     id: 'makkah_takbeer',
@@ -411,18 +400,6 @@ export const MUEZZINS: MuezzinItem[] = [
 ];
 
 export const IQAMAH_CALLERS: IqamahCallerItem[] = [
-  {
-    id: 'iqamah_haramain',
-    nameAr: 'إقامة الحرمين الشريفين (القياسية)',
-    nameEn: 'Haramain Standard Iqamah Call',
-    locationAr: 'مكة المكرمة والمدينة المنورة',
-    locationEn: 'Makkah & Madinah',
-    styleNoteAr: 'نداء الإقامة الرسمي المتزن والمعتمد',
-    styleNoteEn: 'Standard measured Haramain Iqamah call',
-    audioUrl: '/audio/alerts/iqamah.mp3',
-    attribution: 'Haramain Audio Archive',
-    license: 'Public Islamic Archive / Offline Ready',
-  },
   {
     id: 'iqamah_hadrawi',
     nameAr: 'إقامة الشيخ فاروق حضراوي (الحرم المكي)',

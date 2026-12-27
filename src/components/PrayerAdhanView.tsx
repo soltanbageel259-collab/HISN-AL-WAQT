@@ -307,7 +307,7 @@ export const PrayerAdhanView: React.FC<PrayerAdhanViewProps> = ({
             const advanceMin = settings.prayerAdvanceMinutes?.[prayerKey] ?? 0;
             const adhanSoundId = settings.prayerNotificationSound?.[prayerKey] ?? 'default_muezzin';
             const iqamahMin = settings.iqamahMinutes?.[prayerKey] ?? 15;
-            const iqamahSoundId = settings.prayerIqamahSound?.[prayerKey] ?? 'default_iqamah';
+            const iqamahSoundId = settings.prayerIqamahSound?.[prayerKey] ?? 'iqamah:iqamah_hadrawi';
 
             return (
               <div
@@ -436,7 +436,7 @@ export const PrayerAdhanView: React.FC<PrayerAdhanViewProps> = ({
                           },
                         })
                       }
-                      className="w-full bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/25 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] disabled:opacity-50 cursor-pointer"
+                      className="w-full min-w-0 bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] disabled:opacity-50 cursor-pointer"
                     >
                       {ADHAN_SOUND_PRESETS.map((preset) => (
                         <option key={preset.id} value={preset.id}>
@@ -526,7 +526,7 @@ export const PrayerAdhanView: React.FC<PrayerAdhanViewProps> = ({
                           },
                         })
                       }
-                      className="w-full bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/25 rounded-lg px-2 py-1 text-[11px] font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] disabled:opacity-50 cursor-pointer"
+                      className="w-full min-w-0 bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] disabled:opacity-50 cursor-pointer"
                     >
                       {IQAMAH_SOUND_PRESETS.map((preset) => (
                         <option key={preset.id} value={preset.id}>

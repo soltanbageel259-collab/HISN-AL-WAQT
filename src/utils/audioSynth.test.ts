@@ -5,7 +5,6 @@ import path from 'node:path';
 import {AUTHENTIC_ADHKAR} from '../data/adhkarData';
 import {
   ADHAN_SOUND_PRESETS,
-  IQAMAH_AUDIO_URL,
   IQAMAH_CALLERS,
   IQAMAH_SOUND_PRESETS,
   ISTIGHFAR_SALAWAT_AUDIO_URL,
@@ -39,7 +38,12 @@ test('normalizeNotificationSoundId preserves authentic and user sounds and migra
   assert.equal(normalizeNotificationSoundId('iqamah:iqamah_hadrawi'), 'iqamah:iqamah_hadrawi');
   assert.equal(getPresetAudioUrl('iqamah:iqamah_hadrawi'), null);
   assert.equal(normalizeNotificationSoundId('sanctuary_chime', 'default_muezzin'), 'default_muezzin');
-  assert.equal(normalizeNotificationSoundId('medina_bell', 'default_iqamah'), 'default_iqamah');
+  assert.equal(normalizeNotificationSoundId('default_iqamah', 'iqamah:iqamah_hadrawi'), 'iqamah:iqamah_hadrawi');
+  assert.equal(normalizeNotificationSoundId('iqamah:iqamah_haramain', 'iqamah:iqamah_hadrawi'), 'iqamah:iqamah_hadrawi');
+  assert.equal(normalizeNotificationSoundId('medina_bell', 'iqamah:iqamah_hadrawi'), 'iqamah:iqamah_hadrawi');
+  assert.equal(IQAMAH_SOUND_PRESETS.some((p) => (p.id as string) === 'default_iqamah'), false);
+  assert.equal(NOTIFICATION_SOUND_PRESETS.some((p) => (p.id as string) === 'default_iqamah'), false);
+  assert.equal(IQAMAH_CALLERS.some((c) => c.id === 'iqamah_haramain'), false);
   assert.equal(normalizeNotificationSoundId('spoken_reminder', 'default_muezzin'), 'default_muezzin');
 });
 
@@ -54,16 +58,15 @@ test('getAyahRecitationAudioUrl formats surah and ayah numbers into 6-digit Ever
   );
 });
 
-test('all 24 Muezzins, 7 Iqamah callers, 25 Tasbeeh phrases, and bundled local MP3 audio assets exist on disk', () => {
+test('all 24 Muezzins, 6 Iqamah callers, 25 Tasbeeh phrases, and bundled local MP3 audio assets exist on disk', () => {
   assert.equal(MUEZZINS.length, 24, `Expected 24 Muezzins, got ${MUEZZINS.length}`);
-  assert.equal(IQAMAH_CALLERS.length, 7, `Expected 7 Iqamah callers, got ${IQAMAH_CALLERS.length}`);
+  assert.equal(IQAMAH_CALLERS.length, 6, `Expected 6 Iqamah callers, got ${IQAMAH_CALLERS.length}`);
   assert.equal(TASBEEH_PHRASES.length, 25, `Expected 25 Tasbeeh phrases, got ${TASBEEH_PHRASES.length}`);
 
   const catalogText = fs.readFileSync(path.resolve('src/data/audioCatalog.ts'), 'utf8');
   assert.equal(/تسجيل حقيقي|تسجيل بشري حقيقي|صوت حقيقي|بصوت بشري حقيقي/.test(catalogText), false);
 
   const localAudioUrls = [
-    IQAMAH_AUDIO_URL,
     ISTIGHFAR_SALAWAT_AUDIO_URL,
     ...MUEZZINS.map((m) => m.audioUrl).filter((u): u is string => Boolean(u)),
     ...IQAMAH_CALLERS.map((q) => q.audioUrl).filter((u): u is string => Boolean(u)),

@@ -37,6 +37,7 @@ import {
   WORLD_CITIES,
 } from '../utils/prayerEngine';
 import {getLocalHourInTimezone, getTimePeriodForHour, type CuratedDailyAyah} from '../utils/tvDhikr';
+import {getAppBackground} from '../utils/backgrounds';
 
 interface DashboardViewProps {
   now: Date;
@@ -106,24 +107,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const ChevronIcon = isArabicLayout ? ChevronLeft : ChevronRight;
   const isFavDhikr = favoriteDhikrIds.includes(featuredDhikr.id);
 
+  const activeBackground = getAppBackground(settings.backgroundId);
+
   return (
     <div className="adaptive-page">
-      {/* Upper Panoramic Makkah Banner matching Reference Image 1 */}
+      {/* Upper Panoramic Hero Banner synced with Islamic Background Gallery */}
       <section className="relative rounded-2xl overflow-hidden border border-[#D4AF37]/30 shadow-md min-h-[clamp(190px,22vw,260px)] flex flex-col justify-between">
         <img
-          src="/src/assets/images/makkah_haram_banner_1797345409250.jpg"
-          alt="Masjid al-Haram in Makkah"
+          src={activeBackground.img}
+          alt={settings.language === 'ar' ? activeBackground.labelAr : activeBackground.labelEn}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07231B]/90 via-[#0D3B2E]/65 to-[#07231B]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-[#07231B]/92 via-[#0D3B2E]/72 to-[#07231B]/92" />
 
         {/* Top utility bar inside banner */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pt-3.5 sm:pt-4">
-          <div className="text-xs text-[#FBF8F1]/90 font-medium min-w-0 truncate max-w-full">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 px-3.5 sm:px-6 pt-3 sm:pt-4">
+          <div className="text-xs text-[#FBF8F1]/95 font-medium min-w-0 leading-snug break-words">
             <span>{settings.language === 'ar' ? settings.location.nameAr : settings.location.nameEn}</span>
             <span className="mx-1.5 text-[#E5C364]">·</span>
-            <span>{settings.method}</span>
+            <span className="text-[#E5C364]/95">{settings.method}</span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -171,21 +174,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Main Hero Content: Brand Lockup (Start/Right in RTL) & Digital Clock (End/Left in RTL) */}
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-4 px-4 sm:px-6 pb-5 pt-4">
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-3 sm:gap-4 px-3.5 sm:px-6 pb-4 sm:pb-5 pt-3 sm:pt-4">
           {/* Ornamental Brand Lockup */}
           <div className="text-start min-w-0">
-            <h1 className="font-quran text-[clamp(2.1rem,3.6vw,3.25rem)] leading-tight font-bold text-[#E5C364] drop-shadow-sm">
+            <h1 className="font-quran text-[clamp(2rem,3.6vw,3.25rem)] leading-tight font-bold text-[#E5C364] drop-shadow-sm">
               حِصْنُ الوَقْت
             </h1>
-            <p className="text-xs sm:text-sm tracking-[0.14em] sm:tracking-[0.18em] text-white/90 font-semibold mt-0.5">
+            <p className="text-xs sm:text-sm tracking-[0.12em] sm:tracking-[0.18em] text-white/90 font-semibold mt-0.5">
               HISN AL-WAQT · {labels.appSubtitle}
             </p>
           </div>
 
           {/* Clock & Dates */}
-          <div className="text-[#FBF8F1] space-y-1.5 text-start md:text-end min-w-0">
+          <div className="text-[#FBF8F1] space-y-1 sm:space-y-1.5 text-start md:text-end min-w-0">
             <div dir="ltr" className="inline-flex items-baseline gap-2">
-              <span className="font-clock text-[clamp(1.95rem,3.5vw,3.25rem)] leading-none font-bold tracking-tight text-white">
+              <span className="font-clock text-[clamp(2.25rem,3.5vw,3.25rem)] leading-none font-bold tracking-tight text-white">
                 {clock.time}
               </span>
               {clock.period && (
@@ -204,11 +207,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Wide Ivory Prayer Times Strip */}
       <section
         aria-label={labels.prayerTimesTitle}
-        className="rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30 shadow-sm p-4 sm:p-5 space-y-4"
+        className="rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30 shadow-sm p-3.5 sm:p-5 space-y-3.5 sm:space-y-4"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-            <h2 className="text-lg font-bold text-[#0D3B2E] dark:text-[#E5C364]">
+            <h2 className="text-base sm:text-lg font-bold text-[#0D3B2E] dark:text-[#E5C364]">
               {labels.prayerTimesTitle}
             </h2>
             <span className="text-xs text-[#0D3B2E]/65 dark:text-[#FBF8F1]/70">
@@ -217,8 +220,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 max-w-full">
-            <div className="flex items-center gap-1.5 bg-white dark:bg-[#08241C] border border-[#D4AF37]/35 rounded-xl px-3 py-1.5 min-w-0 max-w-full">
+          <div className="flex items-center gap-2 w-full sm:w-auto max-w-full">
+            <div className="flex-1 sm:flex-initial flex items-center gap-1.5 bg-white dark:bg-[#08241C] border border-[#D4AF37]/35 rounded-xl px-2.5 sm:px-3 py-1.5 min-w-0 max-w-full min-h-[40px]">
               <MapPin className="w-4 h-4 text-[#0D3B2E] dark:text-[#E5C364] shrink-0" />
               <select
                 aria-label="Select City"
@@ -231,7 +234,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   const found = WORLD_CITIES.find((c) => c.id === e.target.value);
                   if (found) onCityChange(found);
                 }}
-                className="bg-transparent text-xs sm:text-sm font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] focus:outline-none cursor-pointer min-w-0 max-w-[200px] sm:max-w-[280px]"
+                className="w-full sm:w-auto bg-transparent text-xs sm:text-sm font-semibold text-[#0D3B2E] dark:text-[#FBF8F1] focus:outline-none cursor-pointer min-w-0 sm:max-w-[280px]"
               >
                 {WORLD_CITIES.map((city) => (
                   <option key={city.id} value={city.id}>
