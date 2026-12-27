@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --hisn-emerald-950: #07231b;
+    --hisn-emerald-900: #0d3b2e;
+    --hisn-emerald-800: #134e3d;
+    --hisn-emerald-700: #1a634e;
+    --hisn-gold-500: #d4af37;
+    --hisn-gold-400: #e5c364;
+    --hisn-ivory-50: #fdfbf6;
+    --hisn-ivory-100: #f6f1e4;
+    --hisn-ivory-200: #eadfc7;
+
+    /* Adaptive Layout Tokens (global shell & non-Quran pages) */
+    --page-padding-inline: clamp(0.75rem, 2.2vw, 2.75rem);
+    --page-padding-block: clamp(0.875rem, 1.8vw, 1.75rem);
+    --section-gap: clamp(1rem, 1.8vw, 1.625rem);
+    --card-gap: clamp(0.75rem, 1.2vw, 1.25rem);
+    --readable-width: 72ch;
+    --readable-width-wide: 88ch;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --mobile-nav-height: 4rem;
+  }
+
+  html {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: #f4efe3;
+    color: #102a22;
+    overflow-x: clip;
+  }
+
+  .dark body {
+    background-color: #071e17;
+    color: #f5f1e6;
+  }
+
+  select {
+    color-scheme: light;
+  }
+
+  select option,
+  select optgroup {
+    background-color: #faf6ec;
+    color: #0d3b2e;
+  }
+
+  .dark select {
+    color-scheme: dark;
+  }
+
+  .dark select option,
+  .dark select optgroup {
+    background-color: #08241c;
+    color: #fbf8f1;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: rgba(251, 248, 241, 0.55);
+  }
+}
+
+@font-face {
+  font-family: 'AmiriQuran';
+  src: url('/fonts/AmiriQuran.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'UthmanicHafs';
+  src: url('/fonts/UthmanicHafs1Ver18.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'SurahNames';
+  src: url('/fonts/sura_names.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.font-quran {
+  font-family: 'AmiriQuran', 'Amiri', 'Traditional Arabic', serif;
+  line-height: 2.2;
+}
+
+.font-adhkar {
+  font-family: 'Amiri', 'Cairo', 'Traditional Arabic', serif;
+  line-height: 2.05;
+}
+
+.font-surah-names {
+  font-family: 'SurahNames', 'AmiriQuran', serif;
+  line-height: 1.25;
+}
+
+.font-ui {
+  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.font-clock {
+  font-family: 'JetBrains Mono', 'Plus Jakarta Sans', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.islamic-lattice-bg {
+  background-image: none;
+}
+
+.mushaf-frame {
+  box-shadow:
+    inset 0 0 0 2px rgba(212, 175, 55, 0.52),
+    inset 0 0 0 7px rgba(212, 175, 55, 0.1),
+    0 18px 42px -18px rgba(7, 35, 27, 0.28);
+}
+
+.mushaf-opening-frame {
+  box-shadow:
+    inset 0 0 0 2px rgba(212, 175, 55, 0.72),
+    inset 0 0 0 8px rgba(13, 59, 46, 0.12),
+    inset 0 0 0 11px rgba(212, 175, 55, 0.45),
+    0 18px 42px -18px rgba(7, 35, 27, 0.28);
+}
+
+.dark .mushaf-opening-frame {
+  box-shadow:
+    inset 0 0 0 2px rgba(212, 175, 55, 0.65),
+    inset 0 0 0 8px rgba(212, 175, 55, 0.14),
+    inset 0 0 0 11px rgba(212, 175, 55, 0.35),
+    0 20px 44px -16px rgba(0, 0, 0, 0.55);
+}
+
+.mushaf-spine-spread {
+  background: linear-gradient(
+    90deg,
+    rgba(13, 59, 46, 0.02) 0%,
+    rgba(13, 59, 46, 0.09) 49%,
+    rgba(212, 175, 55, 0.24) 50%,
+    rgba(13, 59, 46, 0.09) 51%,
+    rgba(13, 59, 46, 0.02) 100%
+  );
+}
+
+.dark .mushaf-spine-spread {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.28) 49%,
+    rgba(212, 175, 55, 0.2) 50%,
+    rgba(0, 0, 0, 0.28) 51%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+}
+
+/* =====================================================================
+ * Adaptive Layout Primitives (scoped to non-Quran views & shared shell)
+ * Uses intrinsic CSS Grid (auto-fit / minmax), container queries, and
+ * fluid spacing tokens so pages respond to actual available space.
+ * ===================================================================== */
+
+@layer components {
+  .adaptive-main-shell {
+    width: 100%;
+    min-width: 0;
+    padding-inline-start: max(var(--page-padding-inline), var(--safe-left));
+    padding-inline-end: max(var(--page-padding-inline), var(--safe-right));
+    padding-block-start: var(--page-padding-block);
+    padding-block-end: calc(var(--mobile-nav-height) + var(--safe-bottom) + 2.5rem);
+    container-type: inline-size;
+    container-name: hisn-main;
+  }
+
+  @media (min-width: 1024px) {
+    .adaptive-main-shell {
+      padding-block-end: calc(var(--safe-bottom) + 4.5rem);
+    }
+  }
+
+  .adaptive-page {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .adaptive-safe-header {
+    padding-top: var(--safe-top);
+    padding-inline-start: max(0.75rem, var(--safe-left));
+    padding-inline-end: max(0.75rem, var(--safe-right));
+  }
+
+  .adaptive-safe-bottom-nav {
+    padding-bottom: var(--safe-bottom);
+    padding-inline-start: var(--safe-left);
+    padding-inline-end: var(--safe-right);
+    min-height: calc(var(--mobile-nav-height) + var(--safe-bottom));
+  }
+
+  .adaptive-audio-bar {
+    bottom: calc(var(--mobile-nav-height) + var(--safe-bottom));
+    padding-inline-start: max(0.75rem, var(--safe-left));
+    padding-inline-end: max(0.75rem, var(--safe-right));
+  }
+
+  @media (min-width: 1024px) {
+    .adaptive-audio-bar {
+      bottom: 0;
+      padding-bottom: max(0.5rem, var(--safe-bottom));
+    }
+  }
+
+  /* Intrinsic responsive grids */
+  .adaptive-grid-cards {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+
+  .adaptive-grid-adhkar {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  }
+
+  .adaptive-grid-books {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  }
+
+  .adaptive-grid-names {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .adaptive-grid-compact {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+
+  .adaptive-grid-tiles {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  }
+
+  .adaptive-grid-prayer-settings {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  }
+
+  .adaptive-grid-hadith {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hisn-main (min-width: 1320px) {
+    .adaptive-grid-hadith {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container hisn-main (min-width: 2200px) {
+    .adaptive-grid-hadith {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .adaptive-grid-backgrounds {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  }
+
+  .adaptive-grid-split {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hisn-main (min-width: 860px) {
+    .adaptive-grid-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .adaptive-dashboard-features {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hisn-main (min-width: 700px) {
+    .adaptive-dashboard-features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .adaptive-dashboard-features > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container hisn-main (min-width: 1020px) {
+    .adaptive-dashboard-features {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .adaptive-dashboard-features > :last-child {
+      grid-column: auto;
+    }
+  }
+
+  .adaptive-dashboard-prayers {
+    display: grid;
+    gap: clamp(0.625rem, 1vw, 1rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adaptive-dashboard-prayers > .adaptive-next-prayer {
+    grid-column: 1 / -1;
+  }
+
+  @container hisn-main (min-width: 560px) {
+    .adaptive-dashboard-prayers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container hisn-main (min-width: 900px) {
+    .adaptive-dashboard-prayers {
+      grid-template-columns: minmax(175px, 1.35fr) repeat(5, minmax(0, 1fr));
+    }
+    .adaptive-dashboard-prayers > .adaptive-next-prayer {
+      grid-column: auto;
+    }
+  }
+
+  .adaptive-dashboard-quick {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hisn-main (min-width: 920px) {
+    .adaptive-dashboard-quick {
+      grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+
+  @container hisn-main (min-width: 1680px) {
+    .adaptive-dashboard-quick {
+      grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    }
+  }
+
+  .adaptive-quick-tiles {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  }
+
+  .adaptive-calendar-layout {
+    display: grid;
+    gap: var(--section-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hisn-main (min-width: 980px) {
+    .adaptive-calendar-layout {
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      align-items: start;
+    }
+  }
+
+  .adaptive-readable {
+    max-width: var(--readable-width);
+  }
+
+  .adaptive-readable-wide {
+    max-width: var(--readable-width-wide);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.55);
+}
+
+/* TV focus ring */
+.tv-focusable:focus-visible {
+  outline: 3px solid #e5c364;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

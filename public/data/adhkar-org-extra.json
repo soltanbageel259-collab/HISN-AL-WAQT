@@ -1,0 +1,190 @@
+[
+  {
+    "id": "adhkarorg-allahumma-bika-amsayna",
+    "category": "evening",
+    "arabic": "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+    "translationEn": "O Allah, by You we enter the evening. By You we live. By You we die. And to You is the resurrection.",
+    "source": "سنن أبي داود · 5068 - اللهم بك أمسينا",
+    "authenticity": "ثابت وموثق",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "أذكار المساء"
+  },
+  {
+    "id": "adhkarorg-astaghfirullah-alladhi-la-ilaha-illa-huwa",
+    "category": "general_dua",
+    "arabic": "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+    "translationEn": "I seek forgiveness from Allah, besides whom there is no deity, the Ever-Living, the Sustainer, and I repent to Him.",
+    "source": "سنن أبي داود · 1517 - أستغفر الله الذي لا إله إلا هو",
+    "authenticity": "صحيح",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار"
+  },
+  {
+    "id": "adhkarorg-dua-aslamtu-wajhi",
+    "category": "sleep",
+    "arabic": "اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ وَفَوَّضْتُ أَمْرِي إِلَيْكَ وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ رَغْبَةً وَرَهْبَةً إِلَيْكَ لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+    "translationEn": "O Allah, I have submitted my face (i.e., myself) to You, and I have entrusted my affairs to You. and I have relied upon You, in hope and fear of You. There is no refuge and no escape from You except with You. I believe in Your Book (the Quran) which You have revealed and the Prophet whom You sent (Muḥammad).",
+    "source": "صحيح البخاري · 6311 - اللهم أسلمت وجهي إليك",
+    "authenticity": "ثابت وموثق",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "أذكار النوم"
+  },
+  {
+    "id": "adhkarorg-dua-bismika-rabbi",
+    "category": "sleep",
+    "arabic": "بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+    "translationEn": "With Your Name my Lord, I lay myself down; and with Your Name I rise. if You take my soul, have mercy on it, and if You send it back then protect it as You protect Your righteous slaves.",
+    "source": "صحيح البخاري · 6320 - باسمك رب وضعت جنبي",
+    "authenticity": "ثابت وموثق",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "أذكار النوم"
+  },
+  {
+    "id": "adhkarorg-dua-fatir-as-samawat",
+    "category": "morning",
+    "arabic": "اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَشَرِّ الشَّيْطَانِ وَشِرْكِهِ",
+    "translationEn": "O Allah, Originator of the heavens and the earth, Knower of the unseen and the seen, Lord and Sovereign of everything, I testify that there is no god but You. I seek refuge in You from the evil of myself and from the evil of Satan and his call to association.",
+    "source": "سنن أبي داود · 5067 - اللهم فاطر السماوات والأرض عالم الغيب والشهادة",
+    "authenticity": "ثابت وموثق",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "أذكار الصباح"
+  },
+  {
+    "id": "adhkarorg-surah-al-hashr-dua-believers",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ",
+    "translationEn": "Our Lord! Forgive us and our brethren who were before us in the faith,",
+    "source": "القرآن الكريم · 59:10 - ربنا اغفر لنا ولإخواننا",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 59,
+      "ayah": 10
+    }
+  },
+  {
+    "id": "adhkarorg-surah-al-muminun-dua-forgiveness-mercy",
+    "category": "quranic_dua",
+    "arabic": "رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ",
+    "translationEn": "My Lord! Forgive and have mercy, for Thou art Best of all who show mercy.",
+    "source": "القرآن الكريم · 23:118 - رب اغفر وارحم",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 23,
+      "ayah": 118
+    }
+  },
+  {
+    "id": "adhkarorg-surah-al-muminun-rabbana-amanna",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا آمَنَّا فَاغْفِرْ لَنَا وَارْحَمْنَا وَأَنْتَ خَيْرُ الرَّاحِمِينَ",
+    "translationEn": "Our Lord! We believe, therefor forgive us and have mercy on us for Thou art Best of all who show mercy;",
+    "source": "القرآن الكريم · 23:109 - ربنا آمنا فاغفر لنا وارحمنا",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 23,
+      "ayah": 109
+    }
+  },
+  {
+    "id": "adhkarorg-surah-al-qasas-dua-forgiveness",
+    "category": "quranic_dua",
+    "arabic": "رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي",
+    "translationEn": "My Lord! Lo! I have wronged my soul, so forgive me.",
+    "source": "القرآن الكريم · 28:16 - رب إني ظلمت نفسي فاغفر لي",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 28,
+      "ayah": 16
+    }
+  },
+  {
+    "id": "adhkarorg-surah-ali-imran-dua-forgiveness-steadfastness",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+    "translationEn": "Our Lord! forgive us for our sins and wasted efforts, make our foothold sure, and give us victory over the disbelieving folk.",
+    "source": "القرآن الكريم · 3:147 - ربنا اغفر لنا ذنوبنا وإسرافنا",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 3,
+      "ayah": 147
+    }
+  },
+  {
+    "id": "adhkarorg-surah-ali-imran-rabbana-innana-amanna",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ",
+    "translationEn": "Our Lord! Lo! we believe. So forgive us our sins and guard us from the punishment of Fire;",
+    "source": "القرآن الكريم · 3:16 - ربنا إننا آمنا فاغفر لنا ذنوبنا",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 3,
+      "ayah": 16
+    }
+  },
+  {
+    "id": "adhkarorg-surah-at-tahrim-dua-light-forgiveness",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "translationEn": "Our Lord! Perfect our light for us, and forgive us! Lo! Thou art Able to do all things.",
+    "source": "القرآن الكريم · 66:8 - ربنا أتمم لنا نورنا واغفر لنا",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 66,
+      "ayah": 8
+    }
+  },
+  {
+    "id": "adhkarorg-surah-ibrahim-dua-parents-believers",
+    "category": "quranic_dua",
+    "arabic": "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+    "translationEn": "Our Lord! Forgive me and my parents and believers on the day when the account is cast.",
+    "source": "القرآن الكريم · 14:41 - ربنا اغفر لي ولوالدي وللمؤمنين",
+    "authenticity": "قرآن كريم",
+    "reviewed": true,
+    "repeatCount": 1,
+    "repeatHint": "مرة واحدة",
+    "chapterTitleAr": "الاستغفار",
+    "surahRef": {
+      "surah": 14,
+      "ayah": 41
+    }
+  }
+]

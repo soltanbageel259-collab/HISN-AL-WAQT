@@ -1,0 +1,6 @@
+{
+  "name": "HISN AL-WAQT | حِصْنُ الوَقْت",
+  "description": "Your Complete Offline-First Islamic Companion: Prayer Times, Complete Holy Quran, Recitations, Authentic Adhkar, Tasbeeh Audio, Islamic Calendar, and Smart TV Display.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
