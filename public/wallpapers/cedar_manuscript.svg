@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="cedar" cx="50%" cy="45%" r="78%">
+      <stop offset="0%" stop-color="#4A3222"/>
+      <stop offset="55%" stop-color="#2F1F15"/>
+      <stop offset="100%" stop-color="#1B110B"/>
+    </radialGradient>
+    <pattern id="illum" width="92" height="92" patternUnits="userSpaceOnUse">
+      <path d="M46 8 L84 46 L46 84 L8 46 Z" fill="none" stroke="#E5C364" stroke-opacity="0.14" stroke-width="1"/>
+      <circle cx="46" cy="46" r="10" fill="none" stroke="#F4D984" stroke-opacity="0.14" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cedar)"/>
+  <rect width="1600" height="900" fill="url(#illum)"/>
+  <rect x="46" y="46" width="1508" height="808" rx="24" fill="none" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="2.5"/>
+  <rect x="64" y="64" width="1472" height="772" rx="16" fill="none" stroke="#E5C364" stroke-opacity="0.28" stroke-width="1"/>
+</svg>

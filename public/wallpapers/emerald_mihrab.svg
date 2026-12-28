@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#165C47"/>
+      <stop offset="55%" stop-color="#0D3B2E"/>
+      <stop offset="100%" stop-color="#061D16"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2D88A" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#9B7421" stop-opacity="0.65"/>
+    </linearGradient>
+    <pattern id="geo" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M40 0 L80 40 L40 80 L0 40 Z M40 16 L64 40 L40 64 L16 40 Z" fill="none" stroke="#D4AF37" stroke-opacity="0.1" stroke-width="1"/>
+      <circle cx="40" cy="40" r="3" fill="#E5C364" fill-opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#geo)"/>
+  <g transform="translate(800 470)" fill="none" stroke="url(#gold)">
+    <path d="M-360 440 L-360 20 Q-360 -210 0 -360 Q360 -210 360 20 L360 440" stroke-width="3"/>
+    <path d="M-325 440 L-325 32 Q-325 -178 0 -318 Q325 -178 325 32 L325 440" stroke-width="1.5" stroke-opacity="0.7"/>
+    <path d="M-280 440 L-280 50 Q-280 -140 0 -268 Q280 -140 280 50 L280 440" stroke-width="1" stroke-opacity="0.5"/>
+    <circle cx="0" cy="-120" r="56" stroke-width="1.5" stroke-opacity="0.45"/>
+    <path d="M0 -176 L16 -136 L56 -120 L16 -104 L0 -64 L-16 -104 L-56 -120 L-16 -136 Z" fill="#D4AF37" fill-opacity="0.1" stroke-width="1"/>
+  </g>
+</svg>

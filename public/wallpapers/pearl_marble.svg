@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="mrb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBFBF9"/>
+      <stop offset="50%" stop-color="#EEF2EE"/>
+      <stop offset="100%" stop-color="#E1E8E2"/>
+    </linearGradient>
+    <pattern id="vein" width="110" height="110" patternUnits="userSpaceOnUse">
+      <path d="M55 0 L110 55 L55 110 L0 55 Z" fill="none" stroke="#0D3B2E" stroke-opacity="0.065" stroke-width="1"/>
+      <path d="M0 55 Q55 40 110 55" fill="none" stroke="#B8862D" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#mrb)"/>
+  <rect width="1600" height="900" fill="url(#vein)"/>
+  <path d="M0 160 Q450 260 900 130 T1600 220" fill="none" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="2"/>
+  <path d="M0 680 Q500 580 1050 720 T1600 620" fill="none" stroke="#0D3B2E" stroke-opacity="0.09" stroke-width="2.5"/>
+</svg>

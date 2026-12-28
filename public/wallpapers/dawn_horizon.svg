@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="dawn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E4145"/>
+      <stop offset="38%" stop-color="#4A706B"/>
+      <stop offset="68%" stop-color="#B9A68E"/>
+      <stop offset="88%" stop-color="#E8C69F"/>
+      <stop offset="100%" stop-color="#F6E5CC"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="80%" r="36%">
+      <stop offset="0%" stop-color="#FFF5D9" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#FFF5D9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#dawn)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <g transform="translate(800 220)">
+    <circle r="38" fill="#FDF3D4" fill-opacity="0.9"/>
+    <circle cx="-13" cy="-8" r="34" fill="#2A5052"/>
+  </g>
+  <path d="M0 780 Q280 710 560 760 T1120 730 T1600 760 L1600 900 L0 900 Z" fill="#173832" fill-opacity="0.55"/>
+  <path d="M0 830 Q360 770 740 820 T1600 790 L1600 900 L0 900 Z" fill="#0D2621" fill-opacity="0.72"/>
+</svg>

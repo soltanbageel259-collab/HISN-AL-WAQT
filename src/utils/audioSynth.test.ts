@@ -58,17 +58,30 @@ test('getAyahRecitationAudioUrl formats surah and ayah numbers into 6-digit Ever
   );
 });
 
-test('all 24 Muezzins, 6 Iqamah callers, 25 Tasbeeh phrases, and bundled local MP3 audio assets exist on disk', () => {
-  assert.equal(MUEZZINS.length, 24, `Expected 24 Muezzins, got ${MUEZZINS.length}`);
+test('all 36 Muezzins (24 local + 12 verified Islam Mate streams), 6 Iqamah callers, and 25 Tasbeeh phrases are valid', () => {
+  assert.equal(MUEZZINS.length, 36, `Expected 36 Muezzins, got ${MUEZZINS.length}`);
   assert.equal(IQAMAH_CALLERS.length, 6, `Expected 6 Iqamah callers, got ${IQAMAH_CALLERS.length}`);
   assert.equal(TASBEEH_PHRASES.length, 25, `Expected 25 Tasbeeh phrases, got ${TASBEEH_PHRASES.length}`);
 
   const catalogText = fs.readFileSync(path.resolve('src/data/audioCatalog.ts'), 'utf8');
   assert.equal(/تسجيل حقيقي|تسجيل بشري حقيقي|صوت حقيقي|بصوت بشري حقيقي/.test(catalogText), false);
 
+  const remoteMuezzinUrls = MUEZZINS.map((m) => m.audioUrl).filter(
+    (u): u is string => Boolean(u && !u.startsWith('/audio/'))
+  );
+  assert.equal(remoteMuezzinUrls.length, 12);
+  for (const url of remoteMuezzinUrls) {
+    assert.ok(
+      url.startsWith(
+        'https://huggingface.co/datasets/elprofessorai/islam-mate-data/resolve/main/adhan/audio/'
+      ),
+      `Unexpected remote muezzin URL: ${url}`
+    );
+  }
+
   const localAudioUrls = [
     ISTIGHFAR_SALAWAT_AUDIO_URL,
-    ...MUEZZINS.map((m) => m.audioUrl).filter((u): u is string => Boolean(u)),
+    ...MUEZZINS.map((m) => m.audioUrl).filter((u): u is string => Boolean(u && u.startsWith('/audio/'))),
     ...IQAMAH_CALLERS.map((q) => q.audioUrl).filter((u): u is string => Boolean(u)),
     ...TAKBEER_PRESETS.map((t) => t.audioUrl).filter((u): u is string => Boolean(u)),
     ...TASBEEH_PHRASES.map((p) => p.audioUrl).filter((u): u is string => Boolean(u)),

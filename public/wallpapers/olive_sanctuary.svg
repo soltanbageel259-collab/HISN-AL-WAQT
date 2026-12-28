@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="olv" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D3E2E"/>
+      <stop offset="50%" stop-color="#3F5338"/>
+      <stop offset="100%" stop-color="#1E2B20"/>
+    </linearGradient>
+    <radialGradient id="ray" cx="25%" cy="15%" r="70%">
+      <stop offset="0%" stop-color="#F1E1A6" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#F1E1A6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="archp" width="180" height="180" patternUnits="userSpaceOnUse">
+      <path d="M10 180 L10 90 Q10 25 90 10 Q170 25 170 90 L170 180" fill="none" stroke="#E5D399" stroke-opacity="0.1" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#olv)"/>
+  <rect width="1600" height="900" fill="url(#archp)"/>
+  <rect width="1600" height="900" fill="url(#ray)"/>
+</svg>

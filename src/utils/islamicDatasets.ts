@@ -35,7 +35,12 @@ export function mapHisnJsonToDhikrItems(entries: HisnRawEntry[]): DhikrItem[] {
       id: entry.id,
       category: entry.category,
       arabic: cleanAdhkarArabicText(entry.arabic),
-      translationEn: `Hisn al-Muslim · ${entry.chapterTitleAr}`,
+      translationEn:
+        entry.translationEn?.trim() ||
+        `Hisn al-Muslim · ${entry.chapterTitleEn || entry.chapterTitleAr}`,
+      translations: entry.translationTr?.trim()
+        ? {tr: entry.translationTr.trim()}
+        : undefined,
       source: cleanAdhkarArabicText(entry.source || `حصن المسلم · ${entry.chapterTitleAr}`),
       authenticity: 'حصن المسلم (سعيد بن وهف القحطاني)',
       reviewed: true,

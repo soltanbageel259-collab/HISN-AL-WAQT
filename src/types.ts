@@ -10,7 +10,7 @@ export type AppTab =
   | 'settings'
   | 'admin';
 
-export type LanguageCode = 'ar' | 'en' | 'id' | 'hi' | 'ur' | 'am' | 'ps' | 'prs' | 'bn';
+export type LanguageCode = 'ar' | 'en' | 'tr' | 'id' | 'hi' | 'ur' | 'am' | 'ps' | 'prs' | 'bn';
 
 export type PrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
@@ -153,8 +153,12 @@ export interface HisnRawEntry {
   id: string;
   chapterId: number;
   chapterTitleAr: string;
+  chapterTitleEn?: string;
+  chapterTitleTr?: string;
   category: DhikrCategory;
   arabic: string;
+  translationEn?: string;
+  translationTr?: string;
   repeatCount: number;
   repeatHint?: string;
   audioUrl?: string;
@@ -329,10 +333,36 @@ export interface AudioPlaybackState {
   };
 }
 
+export type AppBackgroundId =
+  | 'makkah'
+  | 'madinah'
+  | 'aqsa'
+  | 'nabawi_umbrellas'
+  | 'mosque_night_reflection'
+  | 'andalusian_courtyard'
+  | 'meadow'
+  | 'archway'
+  | 'desert_dawn'
+  | 'golden_lanterns'
+  | 'emerald_lattice'
+  | 'night_sanctuary'
+  | 'emerald_mihrab'
+  | 'royal_navy_stars'
+  | 'ivory_parchment'
+  | 'gold_arabesque'
+  | 'dawn_horizon'
+  | 'maghrib_amber'
+  | 'turquoise_dome'
+  | 'obsidian_gold'
+  | 'olive_sanctuary'
+  | 'cedar_manuscript'
+  | 'silver_moon'
+  | 'pearl_marble';
+
 export interface AppSettings {
   language: LanguageCode;
   theme: 'light' | 'dark';
-  backgroundId: 'makkah' | 'madinah' | 'meadow' | 'archway' | 'emerald_lattice' | 'night_sanctuary';
+  backgroundId: AppBackgroundId;
   widgetOpacity: number;
   clock24h: boolean;
   quranFontSize: number;
@@ -362,6 +392,11 @@ export interface AppSettings {
   selectedScriptId?: string;
   selectedFontId?: string;
   selectedAyahReciterId?: string;
+  selectedAdhkarReciterId?: string;
+  selectedQuranicDuaReciterId?: string;
+  adhkarAudioVolume?: number;
+  adhkarAudioMuted?: boolean;
+  adhkarAudioRate?: 0.75 | 1 | 1.25 | 1.5;
   tvAutoSpeak: boolean;
   tvLowInteractionMode: boolean;
   khatmahBookmark: {surah: number; ayah: number; updatedAt: string} | null;

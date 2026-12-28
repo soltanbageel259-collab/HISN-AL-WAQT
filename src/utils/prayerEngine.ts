@@ -658,7 +658,12 @@ export function formatHijriDate(date: Date, timezone: string, lang: LanguageCode
   yearNumber: number;
   monthName: string;
 } {
-  const locale = lang === 'ar' || lang === 'ur' || lang === 'ps' || lang === 'prs' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura';
+  const locale =
+    lang === 'ar' || lang === 'ur' || lang === 'ps' || lang === 'prs'
+      ? 'ar-SA-u-ca-islamic-umalqura'
+      : lang === 'tr'
+      ? 'tr-TR-u-ca-islamic-umalqura'
+      : 'en-US-u-ca-islamic-umalqura';
   try {
     const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {
       timeZone: timezone,
@@ -812,6 +817,7 @@ export function formatGregorianDate(date: Date, timezone: string, lang: Language
   const localeMap: Record<LanguageCode, string> = {
     ar: 'ar-EG',
     en: 'en-US',
+    tr: 'tr-TR',
     id: 'id-ID',
     hi: 'hi-IN',
     ur: 'ur-PK',

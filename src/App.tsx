@@ -21,6 +21,20 @@ import {TasbeehAudioView} from './components/TasbeehAudioView';
 import {TVDisplayView} from './components/TVDisplayView';
 import {AUTHENTIC_ADHKAR} from './data/adhkarData';
 import {
+  ADHKAR_PLAYBACK_RATES,
+  ADHKAR_RECITERS,
+  buildResolvedSequentialAdhkarQueue,
+  clampAdhkarVolume,
+  DEFAULT_ADHKAR_RECITER_ID,
+  DEFAULT_QURANIC_DUA_RECITER_ID,
+  getGeneralAdhkarReciter,
+  getQuranicDuaReciter,
+  isQuranicDuaItem,
+  resolveAdhkarAudio,
+  type AdhkarChapterAudioMap,
+  type AdhkarReciterMapsById,
+} from './data/adhkarReciters';
+import {
   IQAMAH_CALLERS,
   ISTIGHFAR_SALAWAT_AUDIO_URL,
   MUEZZINS,
@@ -126,6 +140,11 @@ const DEFAULT_SETTINGS: AppSettings = {
   selectedIqamahId: IQAMAH_CALLERS[0].id,
   selectedReciterId: 123,
   selectedMoshafId: 123,
+  selectedAdhkarReciterId: DEFAULT_ADHKAR_RECITER_ID,
+  selectedQuranicDuaReciterId: DEFAULT_QURANIC_DUA_RECITER_ID,
+  adhkarAudioVolume: 0.85,
+  adhkarAudioMuted: false,
+  adhkarAudioRate: 1,
   tvAutoSpeak: false,
   tvLowInteractionMode: false,
   khatmahBookmark: null,
@@ -149,7 +168,16 @@ function mergeAdhkarCatalog(stored: DhikrItem[]): DhikrItem[] {
   for (const item of stored) {
     if (item && item.id) {
       const fresh = byId.get(item.id);
-      byId.set(item.id, fresh ? {...item, audioUrl: item.audioUrl || fresh.audioUrl} : item);
+      byId.set(
+        item.id,
+        fresh
+          ? {
+              ...item,
+              audioUrl: item.audioUrl || fresh.audioUrl,
+              chapterId: item.chapterId ?? fresh.chapterId,
+            }
+          : item
+      );
     }
   }
   return Array.from(byId.values());
@@ -194,10 +222,50 @@ function mergeAppSettings(base: AppSettings, partial: Partial<AppSettings>): App
       ? partial.selectedIqamahId
       : base.selectedIqamahId;
 
+  const prevAdhkarReciter = partial.selectedAdhkarReciterId
+    ? ADHKAR_RECITERS.find((r) => r.id === partial.selectedAdhkarReciterId)
+    : undefined;
+
+  const safeAdhkarReciterId =
+    prevAdhkarReciter && prevAdhkarReciter.mode !== 'quranic_reciter'
+      ? prevAdhkarReciter.id
+      : base.selectedAdhkarReciterId || DEFAULT_ADHKAR_RECITER_ID;
+
+  const prevQuranicReciter = partial.selectedQuranicDuaReciterId
+    ? ADHKAR_RECITERS.find((r) => r.id === partial.selectedQuranicDuaReciterId)
+    : undefined;
+
+  const safeQuranicDuaReciterId =
+    prevQuranicReciter && prevQuranicReciter.mode === 'quranic_reciter'
+      ? prevQuranicReciter.id
+      : prevAdhkarReciter && prevAdhkarReciter.mode === 'quranic_reciter'
+      ? prevAdhkarReciter.id
+      : base.selectedQuranicDuaReciterId || DEFAULT_QURANIC_DUA_RECITER_ID;
+
+  const safeAdhkarVolume =
+    typeof partial.adhkarAudioVolume === 'number'
+      ? clampAdhkarVolume(partial.adhkarAudioVolume)
+      : base.adhkarAudioVolume ?? 0.85;
+
+  const safeAdhkarMuted =
+    typeof partial.adhkarAudioMuted === 'boolean'
+      ? partial.adhkarAudioMuted
+      : base.adhkarAudioMuted ?? false;
+
+  const safeAdhkarRate =
+    partial.adhkarAudioRate && ADHKAR_PLAYBACK_RATES.includes(partial.adhkarAudioRate)
+      ? partial.adhkarAudioRate
+      : base.adhkarAudioRate ?? 1;
+
   return {
     ...base,
     ...partial,
     selectedIqamahId: safeSelectedIqamahId,
+    selectedAdhkarReciterId: safeAdhkarReciterId,
+    selectedQuranicDuaReciterId: safeQuranicDuaReciterId,
+    adhkarAudioVolume: safeAdhkarVolume,
+    adhkarAudioMuted: safeAdhkarMuted,
+    adhkarAudioRate: safeAdhkarRate,
     location: safeLocation,
     method: safeMethod,
     prayerAdhanEnabled: {
@@ -253,6 +321,7 @@ export default function App() {
   );
   const [hisnAdhkar, setHisnAdhkar] = useState<DhikrItem[]>([]);
   const [adhkarOrgExtra, setAdhkarOrgExtra] = useState<DhikrItem[]>([]);
+  const [adhkarReciterMaps, setAdhkarReciterMaps] = useState<AdhkarReciterMapsById>({});
   const fullAdhkarCatalog = useMemo(
     () => mergeFullAdhkarCatalog(mergeFullAdhkarCatalog(adhkarList, hisnAdhkar), adhkarOrgExtra),
     [adhkarList, hisnAdhkar, adhkarOrgExtra]
@@ -318,11 +387,15 @@ export default function App() {
   const startTrackPlaybackRef = useRef<
     ((nextState: AudioPlaybackState, startAtSec?: number) => void) | null
   >(null);
-  const audioMetaRef = useRef({volume: 0.85, muted: false, playbackRate: 1 as 0.75 | 1 | 1.25 | 1.5});
+  const audioMetaRef = useRef({
+    volume: settings.adhkarAudioVolume ?? 0.85,
+    muted: settings.adhkarAudioMuted ?? false,
+    playbackRate: (settings.adhkarAudioRate ?? 1) as 0.75 | 1 | 1.25 | 1.5,
+  });
   audioMetaRef.current = {
-    volume: audioState?.volume ?? 0.85,
-    muted: audioState?.muted ?? false,
-    playbackRate: audioState?.playbackRate ?? 1,
+    volume: audioState?.volume ?? settings.adhkarAudioVolume ?? 0.85,
+    muted: audioState?.muted ?? settings.adhkarAudioMuted ?? false,
+    playbackRate: audioState?.playbackRate ?? settings.adhkarAudioRate ?? 1,
   };
   const firedAlertsRef = useRef<Set<string>>(new Set());
   const reminderCycleRef = useRef<number>(0);
@@ -441,7 +514,39 @@ export default function App() {
         }
       })
       .catch(() => {});
+
+    // Dynamically load chapter audio maps for all registered chapter_map Adhkar reciters
+    for (const reciter of ADHKAR_RECITERS) {
+      if (reciter.mode === 'chapter_map' && reciter.mapUrl) {
+        fetch(reciter.mapUrl)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((mapData: AdhkarChapterAudioMap | null) => {
+            if (mapData && mapData.chapters && typeof mapData.chapters === 'object') {
+              setAdhkarReciterMaps((prev) => ({...prev, [reciter.id]: mapData}));
+            }
+          })
+          .catch(() => {});
+      }
+    }
   }, []);
+
+  // Keep live audio element & Adhkar playback state synced with persisted audio preferences
+  useEffect(() => {
+    const vol = clampAdhkarVolume(settings.adhkarAudioVolume ?? 0.85);
+    const muted = Boolean(settings.adhkarAudioMuted);
+    const rate = settings.adhkarAudioRate ?? 1;
+    setAudioState((prev) => {
+      if (!prev || prev.category !== 'adhkar') return prev;
+      if (prev.volume === vol && prev.muted === muted && prev.playbackRate === rate) {
+        return prev;
+      }
+      if (audioElRef.current) {
+        audioElRef.current.volume = muted ? 0 : vol;
+        audioElRef.current.playbackRate = rate;
+      }
+      return {...prev, volume: vol, muted, playbackRate: rate};
+    });
+  }, [settings.adhkarAudioVolume, settings.adhkarAudioMuted, settings.adhkarAudioRate]);
 
   // Live 1-second clock ticker
   useEffect(() => {
@@ -718,38 +823,70 @@ export default function App() {
 
   const playSelectedDhikrReminder = useCallback(() => {
     const reminderIds = settings.reminderDhikrIds || [];
+    const reciterId = settings.selectedAdhkarReciterId;
+    const quranicReciterId = settings.selectedQuranicDuaReciterId ?? DEFAULT_QURANIC_DUA_RECITER_ID;
     const pool = fullAdhkarCatalog.filter(
-      (d) => d.reviewed && Boolean(d.audioUrl) && reminderIds.includes(d.id)
+      (d) =>
+        d.reviewed &&
+        reminderIds.includes(d.id) &&
+        Boolean(resolveAdhkarAudio(d, reciterId, adhkarReciterMaps, quranicReciterId))
     );
     const chosen =
       pool.length > 0
         ? pool[reminderCycleRef.current % pool.length]
-        : fullAdhkarCatalog.find((d) => d.reviewed && Boolean(d.audioUrl));
+        : fullAdhkarCatalog.find(
+            (d) =>
+              d.reviewed &&
+              Boolean(resolveAdhkarAudio(d, reciterId, adhkarReciterMaps, quranicReciterId))
+          );
     reminderCycleRef.current += 1;
 
-    if (!chosen || !chosen.audioUrl) return;
+    if (!chosen) {
+      const reciter = getGeneralAdhkarReciter(reciterId);
+      showToast(
+        settings.language === 'ar'
+          ? `التسجيل غير متوفر بصوت ${reciter.nameAr} للأذكار المفعلة.`
+          : `No recording available by ${reciter.nameEn} for the selected reminders.`
+      );
+      return;
+    }
+    const resolved = resolveAdhkarAudio(chosen, reciterId, adhkarReciterMaps, quranicReciterId);
+    if (!resolved) return;
+
     showToast(`${chosen.arabic}`);
     startTrackPlayback({
       id: `dhikr-reminder-${chosen.id}-${Date.now()}`,
-      title: settings.language === 'ar' ? 'تذكير الأذكار الصوتي' : 'Adhkar Audio Reminder',
-      subtitle: chosen.source,
+      title:
+        resolved.scope === 'chapter' && resolved.chapterTitle
+          ? `${resolved.chapterTitle} · ${resolved.reciterNameAr}`
+          : settings.language === 'ar'
+          ? 'تذكير الأذكار الصوتي'
+          : 'Adhkar Audio Reminder',
+      subtitle:
+        resolved.scope === 'chapter'
+          ? `تسجيل الباب كاملاً · ${chosen.source}`
+          : chosen.source,
       category: 'adhkar',
-      src: chosen.audioUrl,
+      src: resolved.url,
       isPlaying: true,
       currentTime: 0,
       duration: 0,
-      volume: audioState?.volume ?? 0.85,
-      muted: audioState?.muted ?? false,
-      playbackRate: 1,
+      volume: clampAdhkarVolume(settings.adhkarAudioVolume ?? 0.85),
+      muted: Boolean(settings.adhkarAudioMuted),
+      playbackRate: settings.adhkarAudioRate ?? 1,
       loop: false,
-      isOfflineCached: chosen.audioUrl.startsWith('/audio/'),
+      isOfflineCached: resolved.url.startsWith('/audio/'),
     });
   }, [
+    adhkarReciterMaps,
     fullAdhkarCatalog,
-    audioState?.muted,
-    audioState?.volume,
+    settings.adhkarAudioMuted,
+    settings.adhkarAudioRate,
+    settings.adhkarAudioVolume,
     settings.language,
     settings.reminderDhikrIds,
+    settings.selectedAdhkarReciterId,
+    settings.selectedQuranicDuaReciterId,
     showToast,
     startTrackPlayback,
   ]);
@@ -1123,43 +1260,87 @@ export default function App() {
         isPlaying: true,
         currentTime: 0,
         duration: 0,
-        volume: audioState?.volume ?? 0.85,
-        muted: audioState?.muted ?? false,
-        playbackRate: audioState?.playbackRate ?? 1,
+        volume: clampAdhkarVolume(settings.adhkarAudioVolume ?? 0.85),
+        muted: Boolean(settings.adhkarAudioMuted),
+        playbackRate: settings.adhkarAudioRate ?? 1,
         loop: false,
         isOfflineCached: audioUrl.startsWith('/audio/'),
       });
     },
     [
-      audioState?.muted,
-      audioState?.playbackRate,
-      audioState?.volume,
+      settings.adhkarAudioMuted,
+      settings.adhkarAudioRate,
+      settings.adhkarAudioVolume,
       settings.language,
       showToast,
       startTrackPlayback,
     ]
   );
 
-  const handleStartSequentialAdhkar = useCallback(
-    (items: DhikrItem[], startIndex = 0) => {
-      const queueItems = items
-        .filter((d) => d.reviewed && Boolean(d.audioUrl))
-        .map((d) => ({
-          id: d.id,
-          title: d.source,
-          subtitle: d.arabic.slice(0, 80),
-          audioUrl: d.audioUrl as string,
-          source: d.source,
-        }));
-      if (queueItems.length === 0) {
+  const handlePlayDhikr = useCallback(
+    (item: DhikrItem) => {
+      const quranicReciterId =
+        settings.selectedQuranicDuaReciterId ?? DEFAULT_QURANIC_DUA_RECITER_ID;
+      const resolved = resolveAdhkarAudio(
+        item,
+        settings.selectedAdhkarReciterId,
+        adhkarReciterMaps,
+        quranicReciterId
+      );
+      if (!resolved) {
+        const reciter = isQuranicDuaItem(item)
+          ? getQuranicDuaReciter(quranicReciterId)
+          : getGeneralAdhkarReciter(settings.selectedAdhkarReciterId);
         showToast(
           settings.language === 'ar'
-            ? 'لا توجد أذكار بصوت مسجل في القائمة المحددة.'
-            : 'No audio-enabled Adhkar in this selection.'
+            ? `التسجيل غير متوفر بصوت ${reciter.nameAr}.`
+            : `Recording unavailable in ${reciter.nameEn}'s voice.`
         );
         return;
       }
-      const safeIdx = ((startIndex % queueItems.length) + queueItems.length) % queueItems.length;
+      const title =
+        resolved.scope === 'chapter' && resolved.chapterTitle
+          ? `${resolved.chapterTitle} · ${resolved.reciterNameAr}`
+          : item.source;
+      const subtitle =
+        resolved.scope === 'chapter'
+          ? `تسجيل الباب كاملاً · ${item.arabic.slice(0, 64)}`
+          : item.arabic.slice(0, 80);
+      handlePlayAuthenticAudio(resolved.url, title, subtitle);
+    },
+    [
+      adhkarReciterMaps,
+      handlePlayAuthenticAudio,
+      settings.language,
+      settings.selectedAdhkarReciterId,
+      settings.selectedQuranicDuaReciterId,
+      showToast,
+    ]
+  );
+
+  const handleStartSequentialAdhkar = useCallback(
+    (items: DhikrItem[], startIndex = 0) => {
+      const startItemId = items[startIndex]?.id;
+      const quranicReciterId =
+        settings.selectedQuranicDuaReciterId ?? DEFAULT_QURANIC_DUA_RECITER_ID;
+      const {entries: queueItems, startIndex: resolvedStartIdx} =
+        buildResolvedSequentialAdhkarQueue(
+          items,
+          settings.selectedAdhkarReciterId,
+          adhkarReciterMaps,
+          startItemId,
+          quranicReciterId
+        );
+      if (queueItems.length === 0) {
+        const reciter = getGeneralAdhkarReciter(settings.selectedAdhkarReciterId);
+        showToast(
+          settings.language === 'ar'
+            ? `التسجيل غير متوفر بصوت ${reciter.nameAr} لهذه القائمة.`
+            : `No recordings available in ${reciter.nameEn}'s voice for this list.`
+        );
+        return;
+      }
+      const safeIdx = ((resolvedStartIdx % queueItems.length) + queueItems.length) % queueItems.length;
       const chosen = queueItems[safeIdx];
       setSequentialQueue({
         kind: 'adhkar',
@@ -1176,18 +1357,21 @@ export default function App() {
         isPlaying: true,
         currentTime: 0,
         duration: 0,
-        volume: audioState?.volume ?? 0.85,
-        muted: audioState?.muted ?? false,
-        playbackRate: audioState?.playbackRate ?? 1,
+        volume: clampAdhkarVolume(settings.adhkarAudioVolume ?? 0.85),
+        muted: Boolean(settings.adhkarAudioMuted),
+        playbackRate: settings.adhkarAudioRate ?? 1,
         loop: false,
         isOfflineCached: chosen.audioUrl.startsWith('/audio/'),
       });
     },
     [
-      audioState?.muted,
-      audioState?.playbackRate,
-      audioState?.volume,
+      adhkarReciterMaps,
+      settings.adhkarAudioMuted,
+      settings.adhkarAudioRate,
+      settings.adhkarAudioVolume,
       settings.language,
+      settings.selectedAdhkarReciterId,
+      settings.selectedQuranicDuaReciterId,
       showToast,
       startTrackPlayback,
     ]
@@ -1844,6 +2028,8 @@ export default function App() {
             favoriteIds={favoriteDhikrIds}
             settings={settings}
             labels={labels}
+            reciterMaps={adhkarReciterMaps}
+            activeAudioState={audioState}
             activeSequentialDhikrId={
               sequentialQueue?.kind === 'adhkar'
                 ? sequentialQueue.items[sequentialQueue.index]?.id
@@ -1858,9 +2044,12 @@ export default function App() {
                 : null
             }
             onToggleFavorite={handleToggleFavoriteDhikr}
-            onPlayDhikr={(item) =>
-              handlePlayAuthenticAudio(item.audioUrl, item.source, item.arabic.slice(0, 60))
+            onPlayDhikr={handlePlayDhikr}
+            onPreviewReciter={(url, title, subtitle) =>
+              handlePlayAuthenticAudio(url, title, subtitle)
             }
+            onToggleGlobalPlay={handleToggleGlobalPlay}
+            onStopGlobalAudio={handleStopGlobalAudio}
             onStartSequentialAdhkar={handleStartSequentialAdhkar}
             onStepSequential={handleStepSequentialQueue}
             onStopSequential={handleStopSequentialQueue}
@@ -2018,9 +2207,7 @@ export default function App() {
           onStartSequentialAdhkar={handleStartSequentialAdhkar}
           onStepSequential={handleStepSequentialQueue}
           onStopSequential={handleStopSequentialQueue}
-          onPlayDhikrAudio={(item) =>
-            handlePlayAuthenticAudio(item.audioUrl, item.source, item.arabic.slice(0, 60))
-          }
+          onPlayDhikrAudio={handlePlayDhikr}
           onPlayTasbeehPhrase={handlePlayTasbeehPhrase}
           onPreviewMuezzin={() => handlePreviewMuezzin(selectedMuezzin)}
           isMobile={isMobile}
@@ -2054,20 +2241,36 @@ export default function App() {
         onStepVerse={(delta) => quranStepVerseRef.current?.(delta)}
         onStepSurah={(delta) => quranStepSurahRef.current?.(delta)}
         onVolumeChange={(vol) => {
-          if (audioElRef.current) audioElRef.current.volume = vol;
-          setAudioState((p) => (p ? {...p, volume: vol, muted: vol === 0} : null));
+          const safeVol = clampAdhkarVolume(vol);
+          if (audioElRef.current) audioElRef.current.volume = safeVol;
+          setAudioState((p) => {
+            if (!p) return null;
+            if (p.category === 'adhkar') {
+              updateSettings({adhkarAudioVolume: safeVol, adhkarAudioMuted: safeVol === 0});
+            }
+            return {...p, volume: safeVol, muted: safeVol === 0};
+          });
         }}
         onToggleMute={() => {
           setAudioState((p) => {
             if (!p) return null;
             const muted = !p.muted;
             if (audioElRef.current) audioElRef.current.volume = muted ? 0 : p.volume;
+            if (p.category === 'adhkar') {
+              updateSettings({adhkarAudioMuted: muted});
+            }
             return {...p, muted};
           });
         }}
         onRateChange={(rate) => {
           if (audioElRef.current) audioElRef.current.playbackRate = rate;
-          setAudioState((p) => (p ? {...p, playbackRate: rate} : null));
+          setAudioState((p) => {
+            if (!p) return null;
+            if (p.category === 'adhkar') {
+              updateSettings({adhkarAudioRate: rate});
+            }
+            return {...p, playbackRate: rate};
+          });
         }}
         onToggleLoop={() => {
           setAudioState((p) => {

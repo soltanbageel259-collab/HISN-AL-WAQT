@@ -9,7 +9,8 @@
     "reviewed": true,
     "repeatCount": 1,
     "repeatHint": "مرة واحدة",
-    "chapterTitleAr": "أذكار المساء"
+    "chapterTitleAr": "أذكار المساء",
+    "audioUrl": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/78.mp3"
   },
   {
     "id": "adhkarorg-astaghfirullah-alladhi-la-ilaha-illa-huwa",
@@ -21,7 +22,8 @@
     "reviewed": true,
     "repeatCount": 1,
     "repeatHint": "مرة واحدة",
-    "chapterTitleAr": "الاستغفار"
+    "chapterTitleAr": "الاستغفار",
+    "audioUrl": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/250.mp3"
   },
   {
     "id": "adhkarorg-dua-aslamtu-wajhi",
@@ -33,7 +35,8 @@
     "reviewed": true,
     "repeatCount": 1,
     "repeatHint": "مرة واحدة",
-    "chapterTitleAr": "أذكار النوم"
+    "chapterTitleAr": "أذكار النوم",
+    "audioUrl": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/111.mp3"
   },
   {
     "id": "adhkarorg-dua-bismika-rabbi",
@@ -45,7 +48,8 @@
     "reviewed": true,
     "repeatCount": 1,
     "repeatHint": "مرة واحدة",
-    "chapterTitleAr": "أذكار النوم"
+    "chapterTitleAr": "أذكار النوم",
+    "audioUrl": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/102.mp3"
   },
   {
     "id": "adhkarorg-dua-fatir-as-samawat",
@@ -57,7 +61,8 @@
     "reviewed": true,
     "repeatCount": 1,
     "repeatHint": "مرة واحدة",
-    "chapterTitleAr": "أذكار الصباح"
+    "chapterTitleAr": "أذكار الصباح",
+    "audioUrl": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/85.mp3"
   },
   {
     "id": "adhkarorg-surah-al-hashr-dua-believers",
@@ -73,7 +78,8 @@
     "surahRef": {
       "surah": 59,
       "ayah": 10
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/059010.mp3"
   },
   {
     "id": "adhkarorg-surah-al-muminun-dua-forgiveness-mercy",
@@ -89,7 +95,8 @@
     "surahRef": {
       "surah": 23,
       "ayah": 118
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/023118.mp3"
   },
   {
     "id": "adhkarorg-surah-al-muminun-rabbana-amanna",
@@ -105,7 +112,8 @@
     "surahRef": {
       "surah": 23,
       "ayah": 109
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/023109.mp3"
   },
   {
     "id": "adhkarorg-surah-al-qasas-dua-forgiveness",
@@ -121,7 +129,8 @@
     "surahRef": {
       "surah": 28,
       "ayah": 16
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/028016.mp3"
   },
   {
     "id": "adhkarorg-surah-ali-imran-dua-forgiveness-steadfastness",
@@ -137,7 +146,8 @@
     "surahRef": {
       "surah": 3,
       "ayah": 147
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/003147.mp3"
   },
   {
     "id": "adhkarorg-surah-ali-imran-rabbana-innana-amanna",
@@ -153,7 +163,8 @@
     "surahRef": {
       "surah": 3,
       "ayah": 16
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/003016.mp3"
   },
   {
     "id": "adhkarorg-surah-at-tahrim-dua-light-forgiveness",
@@ -169,7 +180,8 @@
     "surahRef": {
       "surah": 66,
       "ayah": 8
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/066008.mp3"
   },
   {
     "id": "adhkarorg-surah-ibrahim-dua-parents-believers",
@@ -185,7 +197,8 @@
     "surahRef": {
       "surah": 14,
       "ayah": 41
-    }
+    },
+    "audioUrl": "https://everyayah.com/data/Alafasy_128kbps/014041.mp3"
   },
   {
     "id": "hisn-opening-morning-evening-hamd",

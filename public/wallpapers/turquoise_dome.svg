@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="iznik" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#1A7A86"/>
+      <stop offset="55%" stop-color="#0E4D5D"/>
+      <stop offset="100%" stop-color="#072734"/>
+    </radialGradient>
+    <pattern id="tile" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M48 4 L92 48 L48 92 L4 48 Z" fill="none" stroke="#85E0E0" stroke-opacity="0.16" stroke-width="1.2"/>
+      <path d="M48 18 L78 48 L48 78 L18 48 Z" fill="none" stroke="#E5C364" stroke-opacity="0.18" stroke-width="1"/>
+      <circle cx="48" cy="48" r="7" fill="#E5C364" fill-opacity="0.15"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#iznik)"/>
+  <rect width="1600" height="900" fill="url(#tile)"/>
+  <g transform="translate(800 450)" fill="none" stroke="#D4AF37" stroke-opacity="0.34" stroke-width="2">
+    <circle r="245"/>
+    <circle r="215" stroke="#85E0E0" stroke-opacity="0.28" stroke-width="1.2"/>
+    <rect x="-155" y="-155" width="310" height="310"/>
+    <rect x="-155" y="-155" width="310" height="310" transform="rotate(45)"/>
+    <circle r="85" stroke="#FFE9A8" stroke-opacity="0.35"/>
+  </g>
+</svg>

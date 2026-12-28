@@ -78,6 +78,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2723)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/77.mp3',
     repeatHint: 'مرة واحدة صباحاً',
   },
   {
@@ -89,6 +91,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3391) وأبو داود (5068)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/78.mp3',
     repeatHint: 'مرة واحدة صباحاً',
   },
   {
@@ -101,6 +105,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6306) - سيد الاستغفار',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/79.mp3',
     repeatHint: 'مرة واحدة صباحاً ومساءً',
   },
   {
@@ -112,6 +118,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5088) والترمذي (3388)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/86.mp3',
     repeatHint: 'ثلاث مرات صباحاً ومساءً',
   },
   {
@@ -123,6 +131,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أحمد وأبو داود (5072)',
     authenticity: 'حسن صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/87.mp3',
     repeatHint: 'ثلاث مرات صباحاً ومساءً',
   },
   {
@@ -134,6 +144,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه النسائي في السنن الكبرى والحاكم',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/88.mp3',
     repeatHint: 'مرة واحدة',
   },
   {
@@ -146,6 +158,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5069)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/80.mp3',
     repeatHint: 'أربع مرات صباحاً',
   },
   {
@@ -157,6 +171,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5073)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/81.mp3',
     repeatHint: 'مرة واحدة صباحاً',
   },
   {
@@ -169,6 +185,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5081)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/83.mp3',
     repeatHint: 'سبع مرات صباحاً ومساءً',
   },
   {
@@ -181,6 +199,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5074) وابن ماجه (3871)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/84.mp3',
     repeatHint: 'مرة واحدة صباحاً ومساءً',
   },
   {
@@ -193,6 +213,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3392) وأبو داود (5067)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/85.mp3',
     repeatHint: 'مرة واحدة صباحاً ومساءً',
   },
   {
@@ -203,6 +225,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه ابن ماجه (925) وأحمد',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/95.mp3',
     repeatHint: 'بعد الفجر صباحاً',
   },
   {
@@ -214,6 +238,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2726)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/94.mp3',
     repeatHint: 'ثلاث مرات صباحاً',
   },
   {
@@ -225,6 +251,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أحمد (15360) والنسائي',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/90.mp3',
     repeatHint: 'مرة واحدة صباحاً',
   },
 
@@ -239,6 +267,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2723)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/77.mp3',
     repeatHint: 'مرة واحدة مساءً',
   },
   {
@@ -250,6 +280,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3391) وأبو داود (5068)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/78.mp3',
     repeatHint: 'مرة واحدة مساءً',
   },
   {
@@ -260,6 +292,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2709)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/97.mp3',
     repeatHint: 'ثلاث مرات مساءً',
   },
   {
@@ -271,6 +305,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5090)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/82.mp3',
     repeatHint: 'ثلاث مرات صباحاً ومساءً',
   },
   {
@@ -282,6 +318,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5073)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/81.mp3',
     repeatHint: 'مرة واحدة مساءً',
   },
   {
@@ -294,6 +332,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5069)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/80.mp3',
     repeatHint: 'أربع مرات مساءً',
   },
   {
@@ -305,6 +345,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أحمد (15360)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/90.mp3',
     repeatHint: 'مرة واحدة مساءً',
   },
   {
@@ -316,6 +358,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5090) والنسائي',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/82.mp3',
     repeatHint: 'ثلاث مرات صباحاً ومساءً',
   },
   {
@@ -328,6 +372,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5074) وابن ماجه',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 1,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/84.mp3',
     repeatHint: 'مرة واحدة صباحاً ومساءً',
   },
   {
@@ -350,6 +396,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6324)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/105.mp3',
     repeatHint: 'عند النوم',
   },
   {
@@ -362,6 +410,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6320) ومسلم (2714)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/102.mp3',
     repeatHint: 'عند النوم',
   },
   {
@@ -372,6 +422,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5045) والترمذي (3398)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/104.mp3',
     repeatHint: 'ثلاث مرات عند وضع الرأس للنوم',
   },
   {
@@ -384,6 +436,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2712)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/103.mp3',
     repeatHint: 'عند النوم',
   },
   {
@@ -396,6 +450,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2715)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/108.mp3',
     repeatHint: 'عند أخذ المضجع للنوم',
   },
   {
@@ -408,6 +464,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (247) ومسلم (2710)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/111.mp3',
     repeatHint: 'آخر ما يقال قبل النوم',
   },
   {
@@ -420,6 +478,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2713)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/107.mp3',
     repeatHint: 'عند النوم',
   },
   {
@@ -430,6 +490,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (3705) ومسلم (2727)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/106.mp3',
     repeatHint: 'عند النوم',
   },
   {
@@ -442,6 +504,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'آية الكرسي - سورة البقرة (255) ورواه البخاري (2311)',
     authenticity: 'قرآن كريم',
     reviewed: true,
+    chapterId: 2,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/100.mp3',
     surahRef: {surah: 2, ayah: 255},
     repeatHint: 'قبل النوم وبعد كل صلاة',
   },
@@ -455,6 +519,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6312)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 3,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/1.mp3',
   },
   {
     id: 'waking-2',
@@ -464,6 +530,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3401)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 3,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/3.mp3',
   },
   {
     id: 'waking-3',
@@ -475,6 +543,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (1154)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 3,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/2.mp3',
     repeatHint: 'عند التعارّ من الليل',
   },
   {
@@ -486,6 +556,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (3893) والترمذي (3528)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 30,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/113.mp3',
     repeatHint: 'عند الفزع في النوم',
   },
 
@@ -499,6 +571,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (591)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 27,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/66.mp3',
   },
   {
     id: 'post-prayer-2',
@@ -510,6 +584,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (844) ومسلم (593)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 27,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/67.mp3',
   },
   {
     id: 'post-prayer-3',
@@ -519,6 +595,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (1522) والنسائي (1303)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 26,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/59.mp3',
   },
   {
     id: 'post-prayer-4',
@@ -530,6 +608,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (594)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 27,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/68.mp3',
   },
   {
     id: 'post-prayer-5',
@@ -539,6 +619,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (597)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 27,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/69.mp3',
   },
   {
     id: 'post-prayer-6',
@@ -548,6 +630,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3474) وأحمد',
     authenticity: 'حسن صحيح',
     reviewed: true,
+    chapterId: 27,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/72.mp3',
     repeatHint: 'عشر مرات بعد صلاتي الفجر والمغرب',
   },
   {
@@ -558,6 +642,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (2822)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 26,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/60.mp3',
     repeatHint: 'دبر كل صلاة',
   },
 
@@ -571,6 +657,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'سورة البقرة - الآية 201',
     authenticity: 'قرآن كريم',
     reviewed: true,
+    chapterId: 117,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/235.mp3',
     surahRef: {surah: 2, ayah: 201},
   },
   {
@@ -693,6 +781,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'سورة آل عمران - الآية 173',
     authenticity: 'قرآن كريم',
     reviewed: true,
+    chapterId: 36,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/128.mp3',
     surahRef: {surah: 3, ayah: 173},
   },
 
@@ -705,6 +795,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5095) والترمذي (3426) - الخروج من المنزل',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 8,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/16.mp3',
   },
   {
     id: 'general-2',
@@ -723,6 +815,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (1032) - عند نزول المطر',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 64,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/172.mp3',
   },
   {
     id: 'general-4',
@@ -732,6 +826,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'سورة الأنبياء (87) ورواه الترمذي (3505) - دعاء الكرب',
     authenticity: 'قرآن كريم / حديث صحيح',
     reviewed: true,
+    chapterId: 35,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/124.mp3',
     surahRef: {surah: 21, ayah: 87},
   },
   {
@@ -742,6 +838,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'سورة الزخرف (13-14) ورواه مسلم (1342) - دعاء الركوب والسفر',
     authenticity: 'قرآن كريم / حديث صحيح',
     reviewed: true,
+    chapterId: 95,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/206.mp3',
     surahRef: {surah: 43, ayah: 13},
   },
   {
@@ -752,6 +850,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (1517) والترمذي (3577)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 129,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/250.mp3',
   },
   {
     id: 'general-7',
@@ -761,6 +861,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (3370) ومسلم (406)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 25,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/53.mp3',
   },
   {
     id: 'general-8',
@@ -770,6 +872,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (713) - دعاء دخول المسجد',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 11,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/20.mp3',
   },
   {
     id: 'general-9',
@@ -779,6 +883,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (713) - دعاء الخروج من المسجد',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 12,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/21.mp3',
   },
   {
     id: 'general-10',
@@ -788,6 +894,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5096) - دخول المنزل',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 9,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/18.mp3',
   },
   {
     id: 'general-11',
@@ -797,6 +905,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (4023) والترمذي (3458) - بعد الطعام',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 70,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/180.mp3',
   },
   {
     id: 'general-12',
@@ -806,6 +916,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6369) - دعاء الهم والحزن',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 34,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/121.mp3',
   },
   {
     id: 'general-13',
@@ -824,6 +936,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (834) ومسلم (2705)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 26,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/57.mp3',
   },
   {
     id: 'general-15',
@@ -851,6 +965,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه أبو داود (5090)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 35,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/123.mp3',
   },
   {
     id: 'general-18',
@@ -860,6 +976,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه مسلم (2697)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 22,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/49.mp3',
   },
   {
     id: 'general-19',
@@ -869,6 +987,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (6346) ومسلم (2730) - دعاء الكرب',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 35,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/122.mp3',
   },
   {
     id: 'general-20',
@@ -887,6 +1007,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه الترمذي (3563)',
     authenticity: 'حسن',
     reviewed: true,
+    chapterId: 41,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/136.mp3',
   },
   {
     id: 'general-22',
@@ -896,6 +1018,8 @@ const BASE_AUTHENTIC_ADHKAR: DhikrItem[] = [
     source: 'رواه البخاري (794) ومسلم (484)',
     authenticity: 'صحيح',
     reviewed: true,
+    chapterId: 19,
+    audioUrl: 'https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/34.mp3',
   },
   {
     id: 'general-23',

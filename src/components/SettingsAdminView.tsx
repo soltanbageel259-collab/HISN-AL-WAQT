@@ -104,7 +104,12 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
   const [newEvMonth, setNewEvMonth] = useState(9);
   const [newEvDay, setNewEvDay] = useState(1);
 
+  const [bgFilter, setBgFilter] = useState<'all' | 'photo' | 'art'>('all');
   const backgrounds = APP_BACKGROUNDS;
+  const photoCount = backgrounds.filter((b) => b.category === 'photo').length;
+  const artCount = backgrounds.filter((b) => b.category === 'art').length;
+  const visibleBackgrounds =
+    bgFilter === 'all' ? backgrounds : backgrounds.filter((b) => b.category === bgFilter);
 
   const faqs = [
     {
@@ -724,8 +729,8 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
             <section className="rounded-2xl bg-[#FAF6EC] dark:bg-[#0D3227] border border-[#D4AF37]/30 p-5 space-y-5">
               <h3 className="text-lg font-bold text-[#0D3B2E] dark:text-[#E5C364]">
                 {settings.language === 'ar'
-                  ? 'اللغة (9 لغات) والمظهر وخلفيات التطبيق'
-                  : 'Languages (9 Languages), Theme & Backgrounds'}
+                  ? 'اللغة (10 لغات) والمظهر وخلفيات التطبيق'
+                  : 'Languages (10 Languages), Theme & Backgrounds'}
               </h3>
 
               <div className="adaptive-grid-split">
@@ -770,15 +775,54 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
                 </div>
               </div>
 
-              {/* 6 Islamic Backgrounds */}
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-[#0D3B2E] dark:text-[#E5C364]">
-                  {settings.language === 'ar'
-                    ? 'معرض الخلفيات الإسلامية (6 خلفيات)'
-                    : 'Islamic Background Gallery (6 Themes)'}
+              {/* 24 Islamic Backgrounds Gallery with Category Filter */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-[#0D3B2E] dark:text-[#E5C364]">
+                    {settings.language === 'ar'
+                      ? `معرض الخلفيات الإسلامية (${backgrounds.length} خلفية)`
+                      : `Islamic Background Gallery (${backgrounds.length} Themes)`}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        {
+                          id: 'all' as const,
+                          labelAr: `الكل (${backgrounds.length})`,
+                          labelEn: `All (${backgrounds.length})`,
+                        },
+                        {
+                          id: 'photo' as const,
+                          labelAr: `صور حية (${photoCount})`,
+                          labelEn: `Photos (${photoCount})`,
+                        },
+                        {
+                          id: 'art' as const,
+                          labelAr: `زخارف إسلامية (${artCount})`,
+                          labelEn: `Islamic Art (${artCount})`,
+                        },
+                      ]
+                    ).map((tab) => {
+                      const selected = bgFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setBgFilter(tab.id)}
+                          className={`px-3 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[#D4AF37] text-[#07231B] border-[#D4AF37]'
+                              : 'bg-white/70 dark:bg-[#08241C] text-[#0D3B2E] dark:text-[#FBF8F1]/85 border-[#D4AF37]/30 hover:border-[#D4AF37]'
+                          }`}
+                        >
+                          {settings.language === 'ar' ? tab.labelAr : tab.labelEn}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="adaptive-grid-backgrounds">
-                  {backgrounds.map((bg) => {
+                  {visibleBackgrounds.map((bg) => {
                     const active = settings.backgroundId === bg.id;
                     return (
                       <button
@@ -789,14 +833,15 @@ export const SettingsAdminView: React.FC<SettingsAdminViewProps> = ({
                         className={`relative rounded-xl overflow-hidden border-2 transition-all cursor-pointer text-start ${
                           active
                             ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/40 shadow-md opacity-100'
-                            : 'border-transparent opacity-80 hover:opacity-100'
+                            : 'border-transparent opacity-85 hover:opacity-100'
                         }`}
                       >
                         <img
                           src={bg.img}
-                          alt={bg.labelEn}
+                          alt={settings.language === 'ar' ? bg.labelAr : bg.labelEn}
+                          loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-full h-16 object-cover"
+                          className="w-full h-20 object-cover"
                         />
                         {active && (
                           <span
